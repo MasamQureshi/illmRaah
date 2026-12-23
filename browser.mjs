@@ -35,7 +35,19 @@ try {
 		await click("Start learning");
 	};
 	await p.goto(base);
+	await p.locator(".motto").waitFor();
+	await p.locator(".row button").nth(1).click();
+	await p.locator(".burst").first().waitFor({ state: "attached" });
+	await p.waitForTimeout(700);
+	await p.emulateMedia({ reducedMotion: "reduce" });
+	await p.locator(".row button").first().click();
+	assert.equal(await p.locator(".burst").count(), 0);
+	await p.emulateMedia({ reducedMotion: "no-preference" });
 	await shot("welcome");
+	await p.setViewportSize({ width: 375, height: 812 });
+	await p.waitForTimeout(800);
+	await shot("welcome-mobile");
+	await p.setViewportSize({ width: 1280, height: 850 });
 	await create("Ali");
 	await shot("home");
 	await p.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -110,7 +122,7 @@ try {
 	await click("Review lesson");
 	assert.equal((await profile()).lesson, 2);
 	await settings();
-	await p.getByText(/Ali/).first().click();
+	await p.getByRole("button", { name: /Ali/ }).first().click();
 	await p.reload();
 	assert.equal((await profile()).h.length, 12);
 	await click("Home");

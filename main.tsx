@@ -34,6 +34,7 @@ import {
 	type Session,
 } from "./engine";
 import "./style.css";
+import { Motto, Storybook } from "./Motion";
 type Pack = { version: number; lessons: string[][]; bank: Q[] };
 const faces = ["🦊", "🐼", "🐯", "🐨", "🐣", "🐸"];
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -236,8 +237,9 @@ function App() {
 	if (!p)
 		return (
 			<main>
-				<header>
+				<header className="arrival">
 					{brand}
+					<Motto l={l} />
 					{language}
 				</header>
 				{status}
@@ -258,7 +260,7 @@ function App() {
 								"Learn at your own pace, in your language. Even offline.|اپنی رفتار اور زبان میں سیکھیں، انٹرنیٹ کے بغیر بھی۔|اپنی رفتار تے بولی وچ سکھو، نیٹ توں بناں وی۔",
 							)}
 						</p>
-						<img src="./hills.svg" width="100%" alt="" />
+						<Storybook />
 					</div>
 					<section>
 						<h2>
