@@ -1,0 +1,39 @@
+import {chromium} from '@playwright/test'
+import assert from 'node:assert/strict'
+import data from './public/pack.json' with {type:'json'}
+const {bank}=data
+const browser=await chromium.launch({channel:'msedge'})
+try{
+const ctx=await browser.newContext({viewport:{width:1280,height:850}})
+let p=await ctx.newPage()
+const base=process.argv[2]||'http://127.0.0.1:4173/'
+const errors=[]
+function watch(){p.on('requestfailed',r=>console.log(r.url()));p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})}
+watch()
+const click=text=>p.getByText(text,{exact:true}).first().click()
+const profile=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('ilmraah.v1')).find(x=>x.id===localStorage.active))
+const shot=async name=>{assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));await p.screenshot({path:name+'.png'})}
+const create=async name=>{await p.locator('[name=name]').fill(name);await click('Start learning')}
+await p.goto(base);await shot('welcome');await create('Ali');await shot('home')
+await p.waitForFunction(()=>!!navigator.serviceWorker.controller)
+await click('Downloads');await click('Save for offline');await p.getByText(/Offline ready/).waitFor()
+await ctx.setOffline(true);await p.reload();await p.waitForTimeout(500);console.log(p.url(),await p.locator('body').innerText(),errors);await click('Lessons');await p.getByText('Understanding fractions').first().click()
+for(let i=0;i<2;i++){await p.locator('form input').fill(bank[i*6].a);await click('Check answer');await click('Next')}
+await click('Complete & continue');await click('Practice');await p.locator('path[role=button]').first().click();await click('Start quiz · 10')
+await p.setViewportSize({width:375,height:812})
+for(let i=0;i<10;i++){
+const s=(await profile()).quiz,q=bank[s.ids.at(-1)]
+if(q.choices)await click(q.a.split('|')[0]);else await p.locator('form input').fill(q.a)
+if(!i){for(const lang of ['1','2','0']){await p.locator('header select').selectOption(lang);assert.equal((await profile()).quiz.draft,q.a);assert.equal(await p.locator('html').getAttribute('dir'),lang==='0'?'ltr':'rtl');await shot('quiz'+lang)}await p.reload()}
+await click('Check answer');await click('Next')}
+await click('10/10');await p.close();p=await ctx.newPage();watch();await p.setViewportSize({width:375,height:812});await p.goto(base);await shot('mobile')
+assert.equal((await profile()).results[0].score,10)
+const settings=async()=>{await p.getByLabel('Settings').click();await click('Switch learner')}
+await settings();await create('Sara');assert.equal((await profile()).h.length,0)
+await click('Lessons');await p.getByText('Equivalent fractions').first().click();await p.getByText('Practise · 3').first().waitFor({timeout:100}).catch(()=>{})
+await click('Lessons');await p.getByText('Practise · 3').nth(2).click()
+for(let i=0;i<3;i++){await p.locator('form input').fill('0');await click('Check answer');await click('Next')}
+await click('Review lesson');assert.equal((await profile()).lesson,2)
+await settings();await p.getByText(/Ali/).first().click();await p.reload();assert.equal((await profile()).h.length,12);assert.deepEqual(errors,[]);console.log('PASS offline reload, lessons, quiz, RTL, persistence, revision, isolation')
+}finally{await browser.close()}
+
