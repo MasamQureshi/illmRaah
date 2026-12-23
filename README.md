@@ -12,4 +12,5 @@ Run `npm test`, `npm run lint` and `npm run build` (includes TypeScript). In Win
 React + TypeScript + Vite, CSS, Lucide, local Manrope and Noto fonts. Browser storage holds profiles, the service worker caches the shell and Cache Storage holds one optional pack. See [judge checks](docs/FEATURE_CHECKLIST.md), [architecture](docs/ARCHITECTURE.md) and [demo](docs/DEMO_SCRIPT.md).
 
 ## Grade 5 course library
-The dashboard offers Maths, English, Urdu, Science, Social Studies and Islamiat. Maths covers fractions in six lessons. Four introductory lessons per other subject add 40 checks reused in five eight-question quizzes. These are starter units, not complete textbooks. Search in Lessons, bookmark a reading, or reopen Practice to resume. The app shell includes units.txt. Save the separate Maths pack once to enable the full offline journey. The byte count covers the Maths JSON only.
+The dashboard offers Maths, English, Urdu, Science, Social Studies and Islamiat. Maths covers basic maths in six lessons. Four introductory lessons per other subject add 40 checks reused in five eight-question quizzes. These are starter units, not complete textbooks. Search in Lessons, bookmark a reading, or reopen Practice to resume. The app shell includes units.txt. Save the separate Maths pack once to enable the full offline journey. The byte count covers the Maths JSON only.
+

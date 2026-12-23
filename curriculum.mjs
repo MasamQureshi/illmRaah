@@ -1,147 +1,87 @@
 import { writeFileSync } from "node:fs";
-const lines = `Understanding fractions|کسروں کی پہچان|کسراں دی پہچان
-Count equal parts|برابر حصے گنیں|برابر حصے گنو
-Cut a roti into 4 equal pieces. Take 3. The numerator counts pieces taken. The denominator counts all equal pieces.|روٹی کے 4 برابر ٹکڑے کریں اور 3 لیں۔ شمار کنندہ لیے گئے ٹکڑے اور نسب نما کل برابر ٹکڑے بتاتا ہے۔|روٹی دے 4 برابر ٹکڑے کرو تے 3 لو۔ اُتلا ہندسہ لَئے ٹکڑے تے تھلّا سارے برابر ٹکڑے دسدا اے۔
-3/4
-Only count pieces of the same size.|صرف برابر حصے گنیں۔|صرف برابر حصے گنو۔
-Proper and improper|واجب اور غیر واجب کسر|واجب تے غیر واجب کسر
-Spot a whole or more|ایک یا زیادہ اکائیاں پہچانیں|اک یا ودھ اکائیاں پہچانو
-Each mango makes 4 slices. Five slices fill one mango and leave one slice. A proper fraction is below one.|ہر آم کے 4 قتلے ہیں۔ پانچ قتلوں میں ایک آم اور ایک قتلا ہے۔ واجب کسر ایک سے کم ہے۔|ہر امب دے 4 پھاڑے نیں۔ پنج پھاڑیاں وچ اک امب تے اک پھاڑی اے۔ واجب کسر اک توں گھٹ اے۔
-5/4
-An improper fraction is at least one.|غیر واجب کسر ایک یا زیادہ ہوتی ہے۔|غیر واجب کسر اک یا ودھ ہوندی اے۔
-Equivalent fractions|مساوی کسریں|برابر کسراں
-Rename the same amount|ایک مقدار دو طرح لکھیں|اک مقدار دو طرح لکھو
-Cut both halves of a chocolate bar in two. Your half now has two quarters. Multiply top and bottom by 2.|چاکلیٹ کے دونوں آدھے حصے دو دو ٹکڑوں میں بانٹیں۔ آدھا اب دو چوتھائی ہے۔ اوپر اور نیچے 2 سے ضرب دیں۔|چاکلیٹ دے دوویں ادھ دو دو ٹکڑیاں وچ ونڈو۔ ادھ ہن دو چوتھائیاں اے۔ اُتے تے تھلے 2 نال ضرب دیو۔
-1/2 = 2/4
-Multiply both numbers by the same positive number.|دونوں اعداد کو ایک ہی مثبت عدد سے ضرب دیں۔|دوواں نوں اکّو مثبت عدد نال ضرب دیو۔
-Comparing fractions|کسروں کا موازنہ|کسراں دا مقابلہ
-Find the larger share|بڑا حصہ چنیں|وڈا حصہ چنو
-Compare milk in equal jugs. With equal bottoms, more pieces win. With equal tops, smaller bottoms mean bigger pieces. Otherwise make equal bottoms.|برابر جگوں میں دودھ دیکھیں۔ نیچے برابر ہوں تو بڑا اوپری عدد جیتتا ہے۔ اوپر برابر ہوں تو چھوٹا نچلا عدد بڑا حصہ دیتا ہے۔ ورنہ نچلے عدد برابر کریں۔|برابر جگاں وچ دودھ ویکھو۔ تھلے برابر ہون تے وڈا اُتلا عدد جتدا اے۔ اُتے برابر ہون تے نِکّا تھلّا عدد وڈا حصہ دیندا اے۔ نہیں تے تھلے برابر کرو۔
-2/3 > 1/2
-Four sixths are more than three sixths.|چار چھٹے حصے تین چھٹے حصوں سے زیادہ ہیں۔|چار چھِیاں تین چھِیاں توں ودھ نیں۔
-Simplifying fractions|کسر کو سادہ بنائیں|کسر سادہ بناؤ
-Use the smallest numbers|چھوٹے ترین اعداد استعمال کریں|سب توں نِکّے عدد ورتو
-Bat for 4 of 8 overs. Divide both numbers by their greatest common factor, 4. You batted for half the game.|8 میں سے 4 اوور کھیلیں۔ دونوں اعداد کو سب سے بڑے مشترک عامل 4 سے تقسیم کریں۔ آپ آدھا کھیل کھیلے۔|8 وچوں 4 اوور کھیڈو۔ دوواں نوں سب توں وڈے سانجھے عامل 4 نال ونڈو۔ تسی ادھی کھیڈ کھیڈی۔
-4/8 = 1/2
-Only 1 should divide both numbers exactly.|صرف 1 دونوں اعداد کو پورا تقسیم کرے۔|صرف 1 دوواں نوں پورا ونڈے۔
-Adding and subtracting|جمع اور تفریق|جمع تے تفریق
-Combine equal pieces|برابر حصے ملائیں|برابر حصے جوڑو
-Add half a roti and a quarter. Change half to two quarters first. To subtract one quarter from three, two quarters remain.|آدھی روٹی میں چوتھائی ملائیں۔ آدھے کو پہلے دو چوتھائی لکھیں۔ تین چوتھائی سے ایک چوتھائی نکالیں تو دو بچتے ہیں۔|ادھی روٹی وچ چوتھائی رلاؤ۔ ادھ نوں پہلے دو چوتھائیاں لکھو۔ تن چوتھائیاں وچوں اک کڈھو تے دو بچدیاں نیں۔
-1/2 + 1/4 = 3/4
-Match denominators, then add or subtract numerators.|نچلے اعداد برابر کریں پھر اوپر جمع یا تفریق کریں۔|تھلے برابر کرو فیر اُتے جمع یا تفریق کرو۔`.split(
-	"\n",
-);
-const lessons = Array.from({ length: 6 }, (_, i) =>
-	lines.slice(i * 5, i * 5 + 5),
-);
+const lessons = [
+	[
+		"Addition|جمع|جمع",
+		"Find the total|کل معلوم کریں|کل لبھو",
+		"Add the ones first, then the tens. Carry ten ones as one ten.|پہلے اکائیاں پھر دہائیاں جمع کریں۔ دس اکائیوں کی ایک دہائی بنائیں۔|پہلاں اکائیاں فیر دہائیاں جوڑو۔ دس اکائیاں دی اک دہائی بناؤ۔",
+		"28 + 15 = 28 + 10 + 5 = 43",
+		"Check by subtracting one part.|ایک عدد منفی کر کے جانچیں۔|اک عدد گھٹا کے ویکھو۔",
+	],
+	[
+		"Subtraction|تفریق|تفریق",
+		"Find the difference|فرق معلوم کریں|فرق لبھو",
+		"Take away the tens, then the ones. Count up to check.|پہلے دہائیاں پھر اکائیاں گھٹائیں۔ جمع کر کے جانچیں۔|پہلاں دہائیاں فیر اکائیاں گھٹاؤ۔ جوڑ کے ویکھو۔",
+		"52 − 14 = 52 − 10 − 4 = 38",
+		"Add the difference back to check.|فرق واپس جمع کریں۔|فرق واپس جوڑو۔",
+	],
+	[
+		"Multiplication|ضرب|ضرب",
+		"Count equal groups|برابر گروہ گنیں|برابر ٹولیاں گنو",
+		"Four boxes each hold six pencils. Add six four times.|چار ڈبوں میں چھ چھ پنسلیں ہیں۔ چھ کو چار بار جمع کریں۔|چار ڈبیاں وچ چھ چھ پنسلاں نیں۔ چھ نوں چار واری جوڑو۔",
+		"4 × 6 = 6 + 6 + 6 + 6 = 24",
+		"Switching the numbers gives the same product.|ترتیب بدلنے سے حاصل ضرب وہی رہتا ہے۔|گنتی اگے پچھے کرن نال جواب اوہی رہندا اے۔",
+	],
+	[
+		"Division|تقسیم|ونڈ",
+		"Make equal groups|برابر گروہ بنائیں|برابر ٹولیاں بناؤ",
+		"Put 24 books equally on four shelves. Which number times four makes 24?|چوبیس کتابیں چار خانوں میں برابر رکھیں۔ چار کو کس عدد سے ضرب دیں کہ چوبیس بنے؟|چوبی کتاباں چار خانیاں وچ برابر رکھو۔ چار نوں کیہدے نال ضرب دیئے کہ چوبی بنے؟",
+		"24 ÷ 4 = 6     ·     6 × 4 = 24",
+		"Use multiplication to check.|ضرب سے جانچیں۔|ضرب دے کے ویکھو۔",
+	],
+	[
+		"Number patterns|عددی ترتیب|عدداں دی ترتیب",
+		"Find the next number|اگلا عدد بتائیں|اگلا عدد دسو",
+		"Look at the gap between neighbours. If each step adds five, add five again.|ساتھ والے اعداد کا فرق دیکھیں۔ ہر قدم پر پانچ بڑھیں تو پھر پانچ جمع کریں۔|نال دے عدداں دا فرق ویکھو۔ ہر وار پنج ودھن تے فیر پنج جوڑو۔",
+		"10, 15, 20, 25 → 30",
+		"Check every gap.|ہر فرق جانچیں۔|ہر فرق ویکھو۔",
+	],
+	[
+		"Perimeter|محیط|گھیرا",
+		"Measure around a rectangle|مستطیل کا محیط نکالیں|مستطیل دا گھیرا لبھو",
+		"Add all four sides. A rectangle has two equal lengths and two equal widths.|چاروں اطراف جمع کریں۔ مستطیل کی دو لمبائیاں اور دو چوڑائیاں برابر ہوتی ہیں۔|چارے پاسے جوڑو۔ مستطیل دیاں دو لمبائیاں تے دو چوڑائیاں برابر ہوندیاں نیں۔",
+		"8 + 5 + 8 + 5 = 26 cm",
+		"Double the sum of length and width.|لمبائی اور چوڑائی کا مجموعہ دگنا کریں۔|لمبائی تے چوڑائی جوڑ کے دگنی کرو۔",
+	],
+];
 const bank = [];
 for (let i = 0; i < 12; i++) {
-	const d = i >> 2,
-		b = i + 3,
-		a = (i % 4) + 1,
-		k = d + 2;
-	function add(t, p, answer, e, choices, visual) {
+	const d = Math.floor(i / 4),
+		a = [8, 14, 25, 39, 46, 57, 68, 79, 125, 246, 358, 479][i],
+		b = 3 + i * 2,
+		x = i + 3,
+		y = (i % 4) + 2 + d * 3;
+	function add(expr, answer, e, p = "Solve|حل کریں|حل کرو") {
 		bank.push({
 			id: bank.length,
-			t,
+			t: bank.length % 6,
 			d,
-			p,
+			p: p + "\n" + expr,
 			a: String(answer),
 			e,
-			choices,
-			visual,
 		});
 	}
-	const frac = a + "/" + b;
 	add(
-		0,
-		i % 2
-			? `Roti pieces shared: ${a} of ${b}. Write the fraction.|روٹی کے ${b} میں سے ${a} ٹکڑے بانٹے۔ کسر لکھیں۔|روٹی دے ${b} وچوں ${a} ٹکڑے ونڈے۔ کسر لکھو۔`
-			: "What fraction is shaded?|رنگین حصہ کتنا ہے؟|رنگیا حصہ کِنّا اے؟",
-		frac,
-		"■ / (■ + □) → " + frac,
-		undefined,
-		[a, b],
+		a + " + " + b,
+		a + b,
+		a + " + " + (b - (b % 10)) + " + " + (b % 10) + " = " + (a + b),
 	);
-	const x = b + ((i % 3) - 1) * (d + 1),
-		names = ["Proper|واجب|واجب", "Improper|غیر واجب|غیر واجب"];
+	add(a + " − " + b, a - b, a - b + " + " + b + " = " + a);
+	add(x + " × " + y, x * y, Array(y).fill(x).join(" + ") + " = " + x * y);
+	add(x * y + " ÷ " + y, x, x + " × " + y + " = " + x * y);
 	add(
-		1,
-		"Which type?|کون سی قسم؟|کیہڑی قسم؟",
-		names[Number(x >= b)],
-		x + (x < b ? " < " : x === b ? " = " : " > ") + b,
-		names,
-		[x, b],
+		[x, x + y, x + 2 * y, "?"].join(", "),
+		x + 3 * y,
+		x + 2 * y + " + " + y + " = " + (x + 3 * y),
+		"What comes next?|اگلا عدد کیا ہے؟|اگلا عدد کی اے؟",
 	);
 	add(
-		2,
-		"Find the missing number|خالی جگہ بھریں|خالی تھاں بھرو",
-		a * k,
-		frac +
-			" = " +
-			a +
-			" × " +
-			k +
-			" / (" +
-			b +
-			" × " +
-			k +
-			") = " +
-			a * k +
-			"/" +
-			b * k,
-		undefined,
+		x + " cm × " + y + " cm",
+		2 * (x + y),
+		[x, y, x, y].join(" + ") + " = " + 2 * (x + y) + " cm",
+		"Rectangle perimeter in cm?|مستطیل کا محیط کتنے سینٹی میٹر ہے؟|مستطیل دا گھیرا کنے سینٹی میٹر اے؟",
 	);
-	bank.at(-1).p += "\n" + frac + " = ?/" + b * k;
-	const c = d === 0 ? a + 1 : d === 1 ? a : i === 9 ? 2 * a : a + 1,
-		f = d === 0 ? b : i === 9 ? 2 * b : b + (i % 2 ? 2 : -1);
-	add(
-		3,
-		"Compare|موازنہ کریں|مقابلہ کرو",
-		a * f === c * b ? "=" : a * f > c * b ? ">" : "<",
-		a * f +
-			"/" +
-			b * f +
-			"   " +
-			(a * f === c * b ? "=" : a * f > c * b ? ">" : "<") +
-			"   " +
-			c * b +
-			"/" +
-			b * f,
-		["<", "=", ">"],
-	);
-	bank.at(-1).p += "\n" + frac + " ? " + c + "/" + f;
-	const y = 2 * a + 1 + d * a;
-	add(
-		4,
-		"Simplify fully|سادہ ترین صورت لکھیں|سب توں سادہ شکل لکھو",
-		a + "/" + y,
-		"(" +
-			a * k +
-			" ÷ " +
-			k +
-			") / (" +
-			y * k +
-			" ÷ " +
-			k +
-			") = " +
-			a +
-			"/" +
-			y,
-	);
-	bank.at(-1).p += "\n" + a * k + "/" + y * k;
-	const m = d + 1,
-		op = i % 2 ? "−" : "+",
-		r = a * m + (i % 2 ? -1 : 1);
-	add(
-		5,
-		"Calculate|حل کریں|حل کرو",
-		r + "/" + b * m,
-		a * m + "/" + b * m + " " + op + " 1/" + b * m + " = " + r + "/" + b * m,
-	);
-	bank.at(-1).p += "\n" + frac + " " + op + " 1/" + b * m;
 }
 writeFileSync(
 	"public/pack.json",
-	JSON.stringify({ version: 1, lessons, bank }),
+	JSON.stringify({ version: 2, lessons, bank }),
 );

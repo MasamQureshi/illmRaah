@@ -22,7 +22,7 @@ try {
 	const click = (text) => p.getByText(text, { exact: true }).first().click();
 	const profile = () =>
 		p.evaluate(() =>
-			JSON.parse(localStorage.getItem("ilmraah.v1")).find(
+			JSON.parse(localStorage.getItem("ilmraah.v2")).find(
 				(x) => x.id === localStorage.active,
 			),
 		);
@@ -47,7 +47,7 @@ try {
 	await p.waitForTimeout(500);
 	console.log(p.url(), await p.locator("body").innerText(), errors);
 	await click("Lessons");
-	await p.getByText("Understanding fractions").first().click();
+	await p.getByText("Addition").first().click();
 	for (let i = 0; i < 2; i++) {
 		await p.locator("form input").fill(bank[i * 6].a);
 		await click("Check answer");
@@ -55,7 +55,7 @@ try {
 	}
 	await click("Complete & continue");
 	await click("Practice");
-	await p.locator("path[role=button]").first().click();
+
 	await click("Start quiz · 10");
 	await p.setViewportSize({ width: 375, height: 812 });
 	for (let i = 0; i < 10; i++) {
@@ -94,7 +94,7 @@ try {
 	await create("Sara");
 	assert.equal((await profile()).h.length, 0);
 	await click("Lessons");
-	await p.getByText("Equivalent fractions").first().click();
+	await p.getByText("Multiplication").first().click();
 	await p
 		.getByText("Practise · 3")
 		.first()

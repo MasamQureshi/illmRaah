@@ -23,7 +23,6 @@ import {
 	WifiOff,
 	Medal,
 	GraduationCap,
-	FlaskConical,
 } from "lucide-react";
 import {
 	check,
@@ -53,161 +52,24 @@ const levels = [
 	"Developing|بہتری جاری|بہتری جاری",
 	"Mastered|مہارت|مہارت",
 ];
-function Bar({ a, b, hide = false }: { a: number; b: number; hide?: boolean }) {
-	return (
-		<div dir="ltr" className="diagram">
-			{range(Math.max(1, Math.ceil(a / b))).map((j) => (
-				<div className="bar" key={j}>
-					{range(b).map((i) => (
-						<i key={i} className={j * b + i < a ? "full" : ""} />
-					))}
-				</div>
-			))}
-			{!hide && (
-				<strong>
-					{a}/{b}
-				</strong>
-			)}
-		</div>
+const key = "ilmraah.v2";
+if (localStorage.getItem(key) === null) {
+	const old: Profile[] = JSON.parse(localStorage.getItem("ilmraah.v1") || "[]");
+	localStorage.setItem(
+		key,
+		JSON.stringify(
+			old.map((r) => ({
+				...r,
+				done: [],
+				lesson: 0,
+				h: [],
+				results: [],
+				steps: {},
+				quiz: undefined,
+			})),
+		),
 	);
 }
-function Lab({ l, finish }: { l: (s: string) => string; finish: () => void }) {
-	const [b, B] = useState(8),
-		[sel, S] = useState<number[]>([]),
-		[c, C] = useState(1),
-		[f, F] = useState(2),
-		[guess, G] = useState("");
-	const a = sel.length,
-		rel = a * f === b * c ? "=" : a * f > b * c ? ">" : "<";
-	const toggle = (i: number) => {
-		S(sel.includes(i) ? sel.filter((x) => x !== i) : [...sel, i]);
-		G("");
-		finish();
-	};
-	const point = (i: number) =>
-		[
-			100 + 96 * Math.sin((i * 2 * Math.PI) / b),
-			100 - 96 * Math.cos((i * 2 * Math.PI) / b),
-		].join(" ");
-	return (
-		<section>
-			<h2>{l("Roti lab|روٹی کی تجربہ گاہ|روٹی دی مشق")}</h2>
-			<p>
-				{l(
-					"Ayesha shares 3 of 8 pieces. Tap her share.|عائشہ نے 8 میں سے 3 ٹکڑے بانٹے۔ وہ چنیں۔|عائشہ نے 8 وچوں 3 ٹکڑے ونڈے۔ اوہ چنو۔",
-				)}
-			</p>
-			<div className="grid">
-				<div className="center">
-					<svg width="210" viewBox="0 0 200 200">
-						{range(b).map((i) => (
-							<path
-								key={i}
-								role="button"
-								tabIndex={0}
-								aria-label={String(i + 1)}
-								aria-pressed={sel.includes(i)}
-								onClick={() => toggle(i)}
-								onKeyDown={(e) => {
-									if (["Enter", " "].includes(e.key)) {
-										e.preventDefault();
-										toggle(i);
-									}
-								}}
-								d={
-									"M100 100 L" +
-									point(i) +
-									" A96 96 0 0 1 " +
-									point(i + 1) +
-									"Z"
-								}
-								fill={sel.includes(i) ? "#65381f" : "#eac38a"}
-								stroke="white"
-								strokeWidth="3"
-							/>
-						))}
-					</svg>
-					<h2 dir="ltr">
-						{a}/{b} {a === 3 && b === 8 ? "✓" : ""}
-					</h2>
-					{l("Pieces|ٹکڑے|ٹکڑے")}{" "}
-					<select
-						value={b}
-						onChange={(e) => {
-							B(+e.target.value);
-							S([]);
-							G("");
-						}}
-					>
-						{range(11).map((i) => (
-							<option key={i}>{i + 2}</option>
-						))}
-					</select>{" "}
-					<button
-						onClick={() => {
-							B(8);
-							S([]);
-							G("");
-						}}
-					>
-						{l("Reset|دوبارہ|فیر")}
-					</button>
-				</div>
-				<div>
-					<h3>{l("Equal shares|برابر حصے|برابر حصے")}</h3>
-					{[1, 2, 3, 4].map((m) => (
-						<Bar key={m} a={a * m} b={b * m} />
-					))}
-				</div>
-			</div>
-			<h3>{l("Compare your share|اپنا حصہ جانچیں|اپنا حصہ ویکھو")}</h3>
-			<div dir="ltr">
-				<Bar a={a} b={b} />
-				<Bar a={c} b={f} />
-				<input
-					aria-label={l("Top|اوپر|اُتے")}
-					type="range"
-					min="0"
-					max={f}
-					value={c}
-					onChange={(e) => {
-						C(+e.target.value);
-						G("");
-					}}
-				/>{" "}
-				/{" "}
-				<select
-					aria-label={l("Bottom|نیچے|تھلے")}
-					value={f}
-					onChange={(e) => {
-						F(+e.target.value);
-						C(1);
-						G("");
-					}}
-				>
-					{range(11).map((i) => (
-						<option key={i}>{i + 2}</option>
-					))}
-				</select>
-				<p>
-					{a}/{b}{" "}
-					{["<", "=", ">"].map((x) => (
-						<button key={x} onClick={() => G(x)}>
-							{x}
-						</button>
-					))}{" "}
-					{c}/{f}
-				</p>
-				{guess && (
-					<b>
-						{guess === rel ? "✓" : "✗"} {a * f}/{b * f} {rel} {c * b}/{b * f}
-					</b>
-				)}
-			</div>
-		</section>
-	);
-}
-const key = "ilmraah.v1";
 const get = () => JSON.parse(localStorage.getItem(key) || "[]") as Profile[];
 const blank = (name: string, face: number, lang: number): Profile => ({
 	name,
@@ -219,10 +81,9 @@ const blank = (name: string, face: number, lang: number): Profile => ({
 	h: [],
 	results: [],
 	steps: {},
-	lab: false,
 });
 const base = new URL("./", location.href);
-const url = new URL("pack.json", base).href;
+const url = new URL("pack.json?v=2", base).href;
 function App() {
 	const [list, set] = useState(get),
 		[id, I] = useState(localStorage.active || ""),
@@ -264,7 +125,7 @@ function App() {
 			const response = cached || (await fetch(url, { cache: "no-store" }));
 			if (!response.ok) throw Error();
 			const data = await response.clone().json();
-			if (data.version !== 1) {
+			if (data.version !== 2) {
 				await (await caches.open("ilmraah-lessons")).delete(url);
 				throw Error();
 			}
@@ -526,7 +387,6 @@ function App() {
 			: "Save for offline|آف لائن محفوظ کریں|آف لائن سانبھ لو",
 	);
 	const settings = l("Settings|ترتیبات|سیٹنگاں"),
-		lab = l("Fraction studio|کسروں کی مشق|کسراں دی مشق"),
 		review = l("Your revision|دہرائی|دہرائی");
 	const revise = () => (
 		<section>
@@ -557,7 +417,7 @@ function App() {
 	);
 	const library = () => (
 		<section>
-			<h2>{l("Fractions|کسریں|کسراں")}</h2>
+			<h2>{l("Maths topics|ریاضی کے عنوانات|حساب دے سبق")}</h2>
 			{topics.map((i) => (
 				<div className="line" key={i}>
 					<button className="topic" onClick={() => open(i)}>
@@ -612,7 +472,7 @@ function App() {
 						{l(
 							"Grade 5 · Six subjects|جماعت پنجم · چھ مضامین|پنجویں جماعت · چھ مضمون",
 						)}{" "}
-						· v1
+						· v2
 					</h2>
 					<p>
 						{l(
@@ -667,7 +527,6 @@ function App() {
 					<button onClick={() => go(1)}>← {l(nav[1])}</button>
 					<h1>{l(subjects[0])}</h1>
 					{quizButton}
-					<button onClick={() => go(2)}>{lab}</button>
 					{library()}
 				</>
 			);
@@ -689,12 +548,11 @@ function App() {
 					{quizButton}
 					<button onClick={() => go(9)}>{review}</button>
 					<PracticeMenu {...props} />
-					<Lab l={l} finish={() => update({ lab: true })} />
+					{library()}
 				</>
 			);
 		if (page === "9") return revise();
 		if (page === "5") {
-			const [n, b] = lesson[3].split(" ")[0].split("/").map(Number);
 			const q = pack.bank[t + step * 6];
 			return (
 				<section>
@@ -703,12 +561,7 @@ function App() {
 					</small>
 					<h1>{name(t)}</h1>
 					<p>{l(lesson[2])}</p>
-					<Bar a={n} b={b} />
 					<h2 dir="ltr">{lesson[3]}</h2>
-					<button onClick={() => go(2)}>
-						<FlaskConical />
-						{lab}
-					</button>
 					{step < 2 ? (
 						<div key={step}>
 							<h3>
@@ -720,7 +573,6 @@ function App() {
 								next={(ok) => {
 									update({
 										steps: { ...p.steps, [t]: step + 1 },
-										lab: true,
 										h: [...p.h, { id: q.id, t, ok, date: day() }],
 									});
 								}}
@@ -866,7 +718,7 @@ function App() {
 						<h2>{l("Achievements|کامیابیاں|کامیابیاں")}</h2>
 						{[
 							"First lesson|پہلا سبق|پہلا سبق",
-							"Explorer|کھوجی|کھوجی",
+							"Five answers|پانچ جواب|پنج جواب",
 							"Rising star|ابھرتا ستارہ|چڑھدا تارا",
 							"Perfect ten|پورے دس|پورے دس",
 							"Three days|تین دن|تن دن",
@@ -877,7 +729,7 @@ function App() {
 									color={
 										[
 											p.done.length,
-											p.lab,
+											a.n >= 5,
 											p.results.some((r) => r.score / r.size >= 0.8),
 											p.results.some((r) => r.score === 10),
 											streak >= 3,
@@ -939,14 +791,6 @@ function App() {
 				<div className="columns">
 					{library()}
 					<div>
-						<section>
-							<FlaskConical />
-							<h2>{lab}</h2>
-							<button onClick={() => go(2)}>
-								{l("Share a roti|روٹی بانٹیں|روٹی ونڈو")}
-								<ArrowRight />
-							</button>
-						</section>
 						{weak.length ? revise() : quizButton}
 						<button onClick={() => go(4)}>
 							<CloudDownload />
@@ -1031,9 +875,6 @@ function Answer({
 		>
 			<h2>{l(prompt)}</h2>
 			{eq && <h2 dir="ltr">{eq}</h2>}
-			{q.visual && (
-				<Bar hide={q.t === 0 && !answered} a={q.visual[0]} b={q.visual[1]} />
-			)}
 			{q.choices ? (
 				q.choices.map((x) => (
 					<button
@@ -1051,17 +892,14 @@ function Answer({
 					dir="ltr"
 					disabled={answered}
 					aria-label={l("Answer|جواب|جواب")}
-					placeholder={q.a.includes("/") ? "a/b" : "?"}
+					inputMode="numeric"
+					placeholder="?"
 					value={value}
 					onChange={(e) => change(e.target.value)}
 				/>
 			)}
 			{invalid && (
-				<p>
-					{l(
-						"Enter a number or a fraction with a nonzero bottom.|عدد یا کسر لکھیں۔ نیچے صفر نہ ہو۔|عدد یا کسر لکھو۔ تھلے صفر نہ ہووے۔",
-					)}
-				</p>
+				<p>{l("Enter a whole number.|پورا عدد لکھیں۔|پورا عدد لکھو۔")}</p>
 			)}
 			{answered && (
 				<aside role="status">

@@ -6,7 +6,6 @@ export type Q = {
 	a: string;
 	e: string;
 	choices?: string[];
-	visual?: number[];
 };
 export type Attempt = { id: number; t: number; ok: boolean; date: string };
 export type Session = {
@@ -35,7 +34,6 @@ export type Profile = {
 	h: Attempt[];
 	results: { uid: string; date: string; score: number; size: number }[];
 	quiz?: Session;
-	lab: boolean;
 	steps: Record<number, number>;
 };
 export const day = (n = 0) => {
@@ -48,13 +46,10 @@ export const day = (n = 0) => {
 	].join("-");
 };
 export function check(q: Q, input: string) {
-	const s = input.trim();
-	if (q.choices) return s === q.a;
-	if (!/^\d{1,6}(\/\d{1,6})?$/.test(s)) return null;
-	const [a, b = 1] = s.split("/").map(Number),
-		[c, d = 1] = q.a.split("/").map(Number);
-	if (!b || (!q.a.includes("/") && s.includes("/"))) return null;
-	return q.t === 4 ? s === q.a : a * d === b * c;
+	const s = input
+		.trim()
+		.replace(/[۰-۹٠-٩]/g, (c) => String(c.charCodeAt(0) % 16));
+	return /^\d{1,6}$/.test(s) ? Number(s) === Number(q.a) : null;
 }
 export function stats(h: Attempt[], t = -1) {
 	const rows = h.filter((r) => t < 0 || r.t === t),

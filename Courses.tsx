@@ -50,7 +50,9 @@ export function Shelf({
 		[
 			s,
 			...(i === 0
-				? ["fractions|کسریں|کسراں"]
+				? [
+						"addition subtraction multiplication division number patterns perimeter|جمع تفریق ضرب تقسیم ترتیب محیط|جمع تفریق ضرب ونڈ گھیرا",
+					]
 				: units.slice(i * 4 - 4, i * 4).map((u) => u[0])),
 		]
 			.join(" ")

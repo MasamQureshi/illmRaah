@@ -3,34 +3,20 @@ import assert from "node:assert/strict";
 import { check, pick, stats } from "./engine.ts";
 import data from "./public/pack.json" with { type: "json" };
 const { bank } = data;
-test("72 unique items and solutions", () => {
-	assert.equal(new Set(bank.map((q) => q.id)).size, 72);
+test("72 maths questions", () => {
+	assert.equal(new Set(bank.map((q) => q.p)).size, 72);
 	for (const q of bank) {
-		const [x, y] = q.visual || [];
-		const n = q.p.split("\n")[1]?.match(/\d+/g)?.map(Number) || [];
-		const [a, b, c, d] = n;
-		if (q.t === 0) assert.equal(q.a, x + "/" + y);
-		if (q.t === 1) assert.equal(q.a, q.choices[Number(x >= y)]);
-		if (q.t === 2) assert.equal(+q.a, (a * c) / b);
-		if (q.t === 3)
-			assert.equal(q.a, a * d === b * c ? "=" : a * d > b * c ? ">" : "<");
-		if (q.t === 4) {
-			let m = a,
-				k = b;
-			while (k) [m, k] = [k, m % k];
-			assert.equal(q.a, a / m + "/" + b / m);
-		}
-		if (q.t === 5)
-			assert.ok(
-				check(q, a * d + (q.p.includes("−") ? -1 : 1) * b * c + "/" + b * d),
-			);
+		const [a, b, c] = q.p.split("\n")[1].match(/\d+/g).map(Number);
+		assert.equal(
+			Number(q.a),
+			[a + b, a - b, a * b, a / b, c + b - a, 2 * (a + b)][q.t],
+		);
 	}
 });
-test("fraction syntax and equality", () => {
-	const q = { a: "1/2", t: 0 };
-	assert.ok(check(q, "2/4"));
-	for (const s of ["1/0", "2/", "1//2", "0/0"]) assert.equal(check(q, s), null);
-	assert.equal(check({ ...q, t: 4 }, "2/4"), false);
+test("whole numbers", () => {
+	for (const s of ["5/2", "1.2", "", "abc"])
+		assert.equal(check(bank[0], s), null);
+	assert.ok(check(bank[0], "۱۱"));
 });
 test("adaptation and recovery", () => {
 	const s = { ids: [], answers: [], topic: 2 },
