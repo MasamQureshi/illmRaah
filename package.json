@@ -1,0 +1,17 @@
+{
+  "name": "ilmraah",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test engine.test.mjs",
+    "dev": "vite",
+    "build": "tsc && vite build && node cache.mjs",
+    "preview": "vite preview",
+    "lint": "biome lint *.tsx engine.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module"
+}
