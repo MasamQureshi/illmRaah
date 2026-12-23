@@ -114,3 +114,24 @@ test("no unsafe HTML injection or hardcoded secrets in app source", () => {
 		assert.ok(!/AIza[0-9A-Za-z_-]{10,}|sk-[0-9A-Za-z_-]{10,}/.test(src), `possible secret in ${f}`);
 	}
 });
+import { choiceText } from "./choices.ts";
+
+test("MCQ text is localized without changing answer indices", () => {
+  for (const {slug} of manifest.subjects) {
+    const pack = JSON.parse(readFileSync("public/packs/" + slug + ".json","utf8"));
+    for (const unit of pack.units) for(const lesson of unit.lessons) for(const q of lesson.questions){
+      if(q.type!=="mcq") continue;
+      for (const lng of [0,1,2]){
+        const labels=q.options.map(o=>choiceText(o,s=>tr(s,lng)));
+        assert.equal(new Set(labels).size,labels.length,q.id);
+        labels.forEach((label,index)=>{
+          const src=q.options[index];
+          if(/[a-z\u0621-\u06cc]/i.test(src)){
+            assert.match(label,lng===0?/[a-z]/i:/[\u0621-\u06cc]/,q.id+" "+label);
+          }else assert.equal(label,src);
+          assert.equal(checkLessonAnswer(q,String(index)),String(index)===q.answer)
+        })
+      }
+    }
+  }
+});

@@ -60,7 +60,22 @@ try {
 	await p.locator(".main-nav button").nth(0).click(); // Back to Home
 	await p.getByRole("heading", { name: /Salaam, Ali!/i }).waitFor();
 
-	// 5. Open Maths subject -> Unit 1 Lesson 1 -> Diagram -> Bookmark -> Complete
+		// Select Urdu before opening a subject, then switch after grading offline.
+	const lang = p.locator("header select");
+	await lang.selectOption("1");
+	await p.locator(".subject-card").nth(3).click();
+	await p.locator(".unit-card .primary").first().click();
+	const options = p.locator(".choice-btn bdi");
+	await options.first().waitFor();
+	assert.deepEqual(await options.allTextContents(), ["پھول","پتا","جڑ","بیج"]);
+	await options.nth(2).click();
+	await lang.selectOption("2");
+	assert.deepEqual(await options.allTextContents(), ["پھلّ","پتّا","جڑھ","بیج"]);
+	assert.equal(await p.locator(".choice-btn.is-correct bdi").innerText(),"جڑھ");
+	await lang.selectOption("0");
+	assert.equal(await p.locator(".choice-btn.is-correct bdi").innerText(),"Root");
+	await p.locator(".main-nav button").first().click();
+ // 5. Open Maths subject -> Unit 1 Lesson 1 -> Diagram -> Bookmark -> Complete
 	await p.locator(".subject-card").first().click();
 	await p.getByText(/Whole Numbers & Ordering/i).first().click();
 	await p.locator(".diagram-card svg").first().waitFor();
@@ -160,3 +175,4 @@ try {
 } finally {
 	await browser.close();
 }
+

@@ -1,3 +1,4 @@
+import { choiceText } from "./choices";
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, RotateCcw, Trophy, X } from "lucide-react";
 import {
@@ -43,7 +44,7 @@ export function QuestionCard({
 
 	const correctLabel =
 		q.type === "mcq" && q.options
-			? l(q.options[Number(q.answer)] ?? q.answer)
+			? choiceText(q.options[Number(q.answer)] ?? q.answer, l)
 			: q.type === "tf"
 				? q.answer === "true"
 					? l("True|درست|ٹھیک")
@@ -74,7 +75,7 @@ export function QuestionCard({
 								aria-pressed={isPicked}
 								onClick={() => submit(String(idx))}
 							>
-								<bdi>{l(opt)}</bdi>
+								<bdi>{choiceText(opt, l)}</bdi>
 								{submitted && isCorrect && <Check />}
 								{submitted && isPicked && !isCorrect && <X />}
 							</button>
@@ -429,7 +430,7 @@ export function UnitQuizView({
 							const ok = results[i];
 							const ansText =
 								q.type === "mcq" && q.options
-									? l(q.options[Number(q.answer)] ?? q.answer)
+									? choiceText(q.options[Number(q.answer)] ?? q.answer, l)
 									: q.type === "tf"
 										? q.answer === "true"
 											? l("True|درست|ٹھیک")
