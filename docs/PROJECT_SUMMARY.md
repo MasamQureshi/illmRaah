@@ -10,4 +10,5 @@ Quaid-e-Azam regarded education as essential to Pakistan’s future. That princi
 
 Students explore equal parts with a virtual roti, compare bars, and practise six topics from naming a fraction to addition and subtraction. A local quiz engine changes difficulty as students answer. Repeated mistakes lead back to a specific lesson. Families can check progress on the same device.
 
-The intended benefit is more independent practice per download. We have not measured classroom outcomes. This prototype covers Grade 5 fractions only.
+The intended benefit is more independent practice per download. We have not measured classroom outcomes. The core fractions module is joined by introductory units in English, Urdu, Science, Social Studies and Islamiat.
+

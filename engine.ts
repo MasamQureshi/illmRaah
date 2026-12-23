@@ -17,6 +17,15 @@ export type Session = {
 	size: number;
 };
 export type Profile = {
+	exams?: Record<number, { ids: number[]; pos: number; answers: number[] }>;
+	read?: number[];
+	marks?: number[];
+	lastUnit?: number;
+	responses?: Record<number, boolean>;
+	drills?: Record<
+		number,
+		{ order: number[]; flip: boolean; picks: number[]; pos: number }
+	>;
 	id: string;
 	name: string;
 	face: number;

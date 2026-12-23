@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc && vite build && node cache.mjs",
     "preview": "vite preview",
-    "lint": "biome lint main.tsx engine.ts --skip=style --skip=a11y"
+    "lint": "biome lint main.tsx Courses.tsx engine.ts --skip=style --skip=a11y"
   },
   "keywords": [],
   "author": "",

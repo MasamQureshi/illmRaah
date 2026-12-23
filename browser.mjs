@@ -113,6 +113,34 @@ try {
 	await p.getByText(/Ali/).first().click();
 	await p.reload();
 	assert.equal((await profile()).h.length, 12);
+	await click("Home");
+	for (let i = 1; i < 6; i++) {
+		await p.locator(".courses button").nth(i).click();
+		await p.locator(".topic").first().click();
+		await p.getByLabel("Bookmark").click();
+		await click("Check your understanding");
+		for (let j = 0; j < 2; j++) {
+			await p.locator(".choice").first().click();
+			if (!j) await p.reload();
+			await click("Next");
+		}
+		assert.ok((await profile()).read.includes((i - 1) * 4));
+		await click("Home");
+	}
+	await click("Practice");
+	await p.locator(".exams button").nth(2).click();
+	for (let j = 0; j < 8; j++) {
+		await p.locator(".choice").first().click();
+		if (j === 2) await p.reload();
+		await click("Next");
+	}
+	assert.equal((await profile()).exams[3].pos, 8);
+	await click("Lessons");
+	await p.locator("input[type=search]").fill("water");
+	assert.equal(await p.locator(".courses button").count(), 1);
+	await click("Progress");
+	await shot("progress");
+	console.log("PASS all subjects, offline practice, search and science quiz");
 	assert.deepEqual(errors, []);
 	console.log(
 		"PASS offline reload, lessons, quiz, RTL, persistence, revision, isolation",

@@ -1,3 +1,13 @@
+import {
+	PracticeMenu,
+	Exam,
+	Shelf,
+	Course,
+	Reader,
+	units,
+	subjects,
+} from "./Courses";
+import { Bookmark } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -111,7 +121,7 @@ function Lab({ l, finish }: { l: (s: string) => string; finish: () => void }) {
 									point(i + 1) +
 									"Z"
 								}
-								fill={sel.includes(i) ? "#087f68" : "#ffcf7b"}
+								fill={sel.includes(i) ? "#65381f" : "#eac38a"}
 								stroke="white"
 								strokeWidth="3"
 							/>
@@ -372,12 +382,21 @@ function App() {
 				{status}
 				<div className="welcome">
 					<div>
-						<small>05 · {l("MATHEMATICS|ریاضی|حساب")}</small>
+						<small>
+							{l(
+								"GRADE 5    /    SIX SUBJECTS|جماعت پنجم   /   چھ مضامین|پنجویں جماعت   /   چھ مضمون",
+							)}
+						</small>
 						<h1>
 							{l(
-								"Education beyond connectivity|انٹرنیٹ کے بغیر بھی تعلیم|انٹرنیٹ توں بناں وی تعلیم",
+								"Education Beyond Connectivity|انٹرنیٹ کے بغیر بھی تعلیم|انٹرنیٹ توں بناں وی تعلیم",
 							)}
 						</h1>
+						<p>
+							{l(
+								"Learn at your own pace, in your language. Even offline.|اپنی رفتار اور زبان میں سیکھیں، انٹرنیٹ کے بغیر بھی۔|اپنی رفتار تے بولی وچ سکھو، نیٹ توں بناں وی۔",
+							)}
+						</p>
 						<img src="./hills.svg" width="100%" alt="" />
 					</div>
 					<section>
@@ -431,8 +450,10 @@ function App() {
 		s = p.quiz,
 		step = p.steps[t] || 0;
 	const name = (i: number) => l(pack!.lessons[i][0]);
+	const props = { p, l, go, update };
+	const last = p.lastUnit;
 	const open = (i: number) => {
-		update({ lesson: i });
+		update({ lesson: i, lastUnit: undefined });
 		go(5);
 	};
 	const start = (topic = -1) => {
@@ -536,7 +557,7 @@ function App() {
 	);
 	const library = () => (
 		<section>
-			<h2>{l("Your learning path|سیکھنے کا سفر|سِکھن دا سفر")}</h2>
+			<h2>{l("Fractions|کسریں|کسراں")}</h2>
 			{topics.map((i) => (
 				<div className="line" key={i}>
 					<button className="topic" onClick={() => open(i)}>
@@ -588,12 +609,14 @@ function App() {
 				<section>
 					<CloudDownload />
 					<h2>
-						{l("Fractions · Grade 5|کسریں · جماعت پنجم|کسراں · پنجویں جماعت")} ·
-						v1
+						{l(
+							"Grade 5 · Six subjects|جماعت پنجم · چھ مضامین|پنجویں جماعت · چھ مضمون",
+						)}{" "}
+						· v1
 					</h2>
 					<p>
 						{l(
-							"6 lessons · 72 questions · 3 languages|6 اسباق · 72 سوال · 3 زبانیں|6 سبق · 72 سوال · 3 بولیاں",
+							"26 lessons · 112 questions · 3 languages|26 اسباق · 112 سوال · 3 زبانیں|26 سبق · 112 سوال · 3 بولیاں",
 						)}
 					</p>
 					{busy ? (
@@ -601,7 +624,7 @@ function App() {
 					) : saved ? (
 						<>
 							<h3>
-								✓ {downloads} · {saved} B
+								✓ {downloads} · {l("Maths pack|ریاضی پیک|حساب پیک")} {saved} B
 							</h3>
 							<button
 								onClick={async () => {
@@ -625,12 +648,47 @@ function App() {
 					)}
 				</section>
 			);
-		if (page === "1") return library();
+		if (page === "1")
+			return (
+				<>
+					<Shelf {...props} search />
+					{p.marks?.map((j) => (
+						<button key={j} onClick={() => go(20 + j)}>
+							<Bookmark />
+							{l(units[j][0])}
+						</button>
+					))}
+					{library()}
+				</>
+			);
+		if (page === "10")
+			return (
+				<>
+					<button onClick={() => go(1)}>← {l(nav[1])}</button>
+					<h1>{l(subjects[0])}</h1>
+					{quizButton}
+					<button onClick={() => go(2)}>{lab}</button>
+					{library()}
+				</>
+			);
+		if (+page > 10 && +page <= 15) return <Course {...props} i={+page - 10} />;
+		if ((+page >= 20 && +page < 40) || (+page >= 50 && +page < 70))
+			return (
+				<Reader
+					key={page + id}
+					{...props}
+					j={+page - (+page >= 50 ? 50 : 20)}
+					quiz={+page >= 50}
+				/>
+			);
+		if (+page >= 71 && +page <= 75)
+			return <Exam key={page + id} {...props} i={+page - 70} />;
 		if (page === "2")
 			return (
 				<>
 					{quizButton}
 					<button onClick={() => go(9)}>{review}</button>
+					<PracticeMenu {...props} />
 					<Lab l={l} finish={() => update({ lab: true })} />
 				</>
 			);
@@ -768,6 +826,22 @@ function App() {
 			while (dates.includes(day(streak + offset))) streak++;
 			return (
 				<>
+					<Shelf {...props} />
+					<section>
+						<h2>{l("Course practice|مضامین کی مشق|مضموناں دی مشق")}</h2>
+						{subjects.slice(1).map((x, i) => {
+							const results = Object.entries(p.responses || {}).filter(
+								([k]) => Math.floor(+k / 8) === i,
+							);
+							return (
+								<button key={x} onClick={() => go(11 + i)}>
+									{l(x)} · {results.filter(([, v]) => v).length}/
+									{results.length || "—"}
+								</button>
+							);
+						})}
+					</section>
+					<h2>{l(subjects[0])}</h2>
 					{numbers}
 					<section>
 						<h2>
@@ -840,19 +914,19 @@ function App() {
 					<div>
 						<small>
 							<GraduationCap />{" "}
-							{l(
-								"GRADE 5  /  MATHEMATICS|جماعت پنجم / ریاضی|پنجویں جماعت / حساب",
-							)}
+							{l("GRADE 5  /  |جماعت پنجم / |پنجویں جماعت / ")}
+							{l(subjects[last === undefined ? 0 : Math.floor(last / 4) + 1])}
 						</small>
 						<h1>
 							{l("Salaam|سلام|سلام")}, {p.name}!
 						</h1>
-						<p>
-							{name(t)} · {step}/2
-						</p>
-						<button className="primary" onClick={() => open(t)}>
+						<p>{last === undefined ? name(t) : l(units[last][0])}</p>
+						<button
+							className="primary"
+							onClick={() => (last === undefined ? open(t) : go(20 + last))}
+						>
 							{l(
-								a.n
+								a.n || last !== undefined
 									? "Continue learning|سیکھنا جاری رکھیں|سکھنا جاری رکھو"
 									: "Start first lesson|پہلا سبق شروع کریں|پہلا سبق شروع کرو",
 							)}
@@ -861,7 +935,7 @@ function App() {
 					</div>
 					<img src="./hills.svg" alt="" />
 				</div>
-				{numbers}
+				<Shelf {...props} />
 				<div className="columns">
 					{library()}
 					<div>
