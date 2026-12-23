@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test engine.test.mjs",
+    "test": "node --test engine.test.mjs generator.test.mjs",
     "dev": "vite",
     "build": "tsc && vite build && node cache.mjs",
     "preview": "vite preview",
