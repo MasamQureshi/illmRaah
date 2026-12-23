@@ -48,6 +48,7 @@ import {
 	type SubjectPack,
 } from "./engine";
 import "./style.css";
+import "./reading.css";
 
 type LegacyPack = { version: number; lessons: string[][]; bank: Q[] };
 const PACK_CACHE = "ilmraah-packs-v1";

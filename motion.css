@@ -76,30 +76,7 @@
 	font-size: 26px;
 }
 
-@keyframes fadeUp {
-	from {
-		opacity: 0;
-		transform: translateY(8px);
-	}
-	to {
-		opacity: 1;
-		transform: none;
-	}
-}
-
 @media (prefers-reduced-motion: no-preference) {
-	.view-enter {
-		animation: fadeUp 0.2s ease-out both;
-	}
-	button:not(:disabled):active {
-		transform: scale(0.98);
-	}
-	button:not(:disabled):hover .lucide-arrow-right {
-		transform: translateX(3px);
-	}
-	html[dir="rtl"] button:not(:disabled):hover .lucide-arrow-right {
-		transform: scaleX(-1) translateX(3px);
-	}
 	progress::-webkit-progress-value {
 		transition: width 0.35s ease;
 	}
