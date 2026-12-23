@@ -10,32 +10,32 @@
 }
 
 :root {
-	--primary: #3b49df;
-	--primary-dark: #2833a6;
-	--primary-soft: #eef0ff;
-	--purple: #7c5cfa;
-	--purple-soft: #f3efff;
-	--accent: #f59e0b;
-	--accent-dark: #b45309;
-	--accent-soft: #fff6dc;
-	--bg: #f5f7ff;
-	--surface: #ffffff;
-	--surface-alt: #f8f9ff;
-	--ink: #1e2450;
-	--muted: #525b82;
-	--border: #dfe4f4;
-	--border-strong: #c5cde8;
+	--primary: #502d1f;
+	--primary-dark: #382017;
+	--primary-soft: #efe0c9;
+	--purple: #95532f;
+	--purple-soft: #f2dfc4;
+	--accent: #f2d5a8;
+	--accent-dark: #84441e;
+	--accent-soft: #fff0d6;
+	--bg: #f6efe4;
+	--surface: #fffcf6;
+	--surface-alt: #fbf5eb;
+	--ink: #351f17;
+	--muted: #735d50;
+	--border: #e3d5c2;
+	--border-strong: #cba989;
 	--success: #0c8a5b;
 	--success-soft: #e6f7f0;
 	--danger: #c62828;
 	--danger-soft: #fdeeee;
-	--info: #1d4ed8;
-	--info-soft: #eaf2ff;
+	--info: #754128;
+	--info-soft: #f2e5d3;
 	--radius-sm: 12px;
 	--radius: 16px;
 	--radius-lg: 22px;
-	--shadow: 0 4px 16px rgba(30, 36, 80, 0.06);
-	--shadow-lg: 0 12px 32px rgba(38, 48, 143, 0.14);
+	--shadow: 0 4px 16px rgba(53, 31, 23, 0.06);
+	--shadow-lg: 0 12px 32px rgba(82, 44, 23, 0.14);
 }
 
 * {
@@ -130,7 +130,7 @@ main {
 .main-nav button[aria-pressed="true"] {
 	background: var(--primary-soft);
 	color: var(--primary-dark);
-	border-color: #c7d2fe;
+	border-color: #d7b78d;
 }
 
 .header-controls {
@@ -219,27 +219,27 @@ button[aria-pressed="true"] {
 .primary {
 	background: var(--primary);
 	border-color: var(--primary);
-	color: #ffffff;
+	color: #fffcf6;
 	padding: 12px 22px;
-	box-shadow: 0 4px 12px rgba(59, 73, 223, 0.28);
+	box-shadow: 0 4px 12px rgba(80, 45, 31, 0.28);
 }
 .primary:hover:not(:disabled) {
 	background: var(--primary-dark);
 	border-color: var(--primary-dark);
-	color: #ffffff;
+	color: #fffcf6;
 	transform: translateY(-1px);
 }
 
 .accent-btn {
 	background: var(--accent);
 	border-color: var(--accent);
-	color: #1e2450;
+	color: #351f17;
 	font-weight: 800;
 }
 .accent-btn:hover:not(:disabled) {
-	background: #e59004;
-	border-color: #e59004;
-	color: #1e2450;
+	background: #eac18a;
+	border-color: #eac18a;
+	color: #351f17;
 }
 
 .ghost-btn {
@@ -270,14 +270,14 @@ button[aria-pressed="true"] {
 }
 
 :focus-visible {
-	outline: 3px solid var(--accent);
+	outline: 3px solid #b77532;
 	outline-offset: 2px;
 }
 
 input:not([type="range"]) {
 	width: 100%;
 	cursor: text;
-	background: #ffffff;
+	background: #fffcf6;
 }
 input:focus {
 	border-color: var(--primary);
@@ -372,7 +372,7 @@ section {
 }
 .tag.purple {
 	background: var(--purple-soft);
-	color: #5b21b6;
+	color: #704127;
 }
 .tag.danger {
 	background: var(--danger-soft);
@@ -419,8 +419,8 @@ section {
 }
 .banner.info {
 	background: var(--info-soft);
-	border-color: #bfdbfe;
-	color: #1e40af;
+	border-color: #e0bc88;
+	color: #60331c;
 }
 
 aside.feedback {
@@ -453,11 +453,11 @@ progress {
 	border: 0;
 	border-radius: 999px;
 	overflow: hidden;
-	background: #e6eaf8;
+	background: #eaddc9;
 	display: block;
 }
 progress::-webkit-progress-bar {
-	background: #e6eaf8;
+	background: #eaddc9;
 	border-radius: 999px;
 }
 progress::-webkit-progress-value {
@@ -481,23 +481,23 @@ progress::-moz-progress-bar {
 	box-shadow: var(--shadow-lg);
 }
 .welcome-art {
-	background: linear-gradient(135deg, #2d3ab8 0%, #5b4ce8 60%, #7c5cfa 100%);
-	color: #ffffff;
+	background: #382017;
+	color: #fffcf6;
 	padding: clamp(24px, 4vw, 44px);
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 }
 .welcome-art small {
-	color: #fde68a;
+	color: #f2d5a8;
 	letter-spacing: 0.08em;
 }
 .welcome-art h1 {
-	color: #ffffff;
+	color: #fffcf6;
 	margin: 10px 0 12px;
 }
 .welcome-art p {
-	color: #e8eaff;
+	color: #efdbc1;
 	font-size: 17px;
 	max-width: 480px;
 }
@@ -510,7 +510,7 @@ progress::-moz-progress-bar {
 .welcome-features span {
 	background: rgba(255, 255, 255, 0.16);
 	border: 1px solid rgba(255, 255, 255, 0.25);
-	color: #ffffff;
+	color: #fffcf6;
 	padding: 4px 12px;
 	border-radius: 999px;
 	font-size: 13px;
@@ -565,8 +565,8 @@ progress::-moz-progress-bar {
 	align-items: center;
 	justify-content: space-between;
 	gap: 20px;
-	background: linear-gradient(135deg, #2d3ab8 0%, #4e56e5 55%, #7c5cfa 100%);
-	color: #ffffff;
+	background: #382017;
+	color: #fffcf6;
 	border-radius: var(--radius-lg);
 	padding: clamp(22px, 3.5vw, 38px);
 	box-shadow: var(--shadow-lg);
@@ -578,16 +578,16 @@ progress::-moz-progress-bar {
 	min-width: 0;
 }
 .hero small {
-	color: #fde68a;
+	color: #f2d5a8;
 	letter-spacing: 0.06em;
 }
 .hero h1 {
-	color: #ffffff;
+	color: #fffcf6;
 	margin: 8px 0 6px;
 	font-size: clamp(28px, 4vw, 44px);
 }
 .hero p {
-	color: #e8eaff;
+	color: #efdbc1;
 	font-size: 17px;
 	margin-bottom: 16px;
 }
@@ -598,7 +598,7 @@ progress::-moz-progress-bar {
 	align-self: flex-end;
 }
 .hero .accent-btn {
-	box-shadow: 0 6px 16px rgba(30, 36, 80, 0.25);
+	box-shadow: 0 6px 16px rgba(53, 31, 23, 0.25);
 }
 
 /* Stats Grid */
@@ -645,8 +645,8 @@ progress::-moz-progress-bar {
 .subject-card:hover:not(:disabled) {
 	transform: translateY(-3px);
 	border-color: var(--subj-color, var(--primary));
-	background: #ffffff;
-	box-shadow: 0 10px 24px rgba(30, 36, 80, 0.1);
+	background: #fffcf6;
+	box-shadow: 0 10px 24px rgba(53, 31, 23, 0.1);
 }
 .subject-top {
 	display: flex;
@@ -662,7 +662,7 @@ progress::-moz-progress-bar {
 	height: 50px;
 	border-radius: 14px;
 	background: var(--subj-color, var(--primary));
-	color: #ffffff;
+	color: #fffcf6;
 	flex-shrink: 0;
 }
 .cover svg {
@@ -889,7 +889,7 @@ progress::-moz-progress-bar {
 .match-item.selected {
 	background: var(--primary-soft);
 	border-color: var(--primary);
-	box-shadow: 0 0 0 2px #c7d2fe;
+	box-shadow: 0 0 0 2px #d7b78d;
 }
 .match-item.wrong {
 	background: var(--danger-soft);
@@ -989,9 +989,9 @@ html[dir="rtl"] .lucide-arrow-left {
 		left: 0;
 		right: 0;
 		z-index: 20;
-		background: #ffffff;
+		background: #fffcf6;
 		border-top: 1px solid var(--border);
-		box-shadow: 0 -4px 18px rgba(30, 36, 80, 0.08);
+		box-shadow: 0 -4px 18px rgba(53, 31, 23, 0.08);
 		padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
 		gap: 2px;
 		justify-content: space-around;

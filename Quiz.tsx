@@ -406,7 +406,7 @@ export function UnitQuizView({
 				{isFinished ? (
 					<div className="stack">
 						<div className="center">
-							<Trophy size={48} color="#F59E0B" />
+							<Trophy size={48} color="#d9a866" />
 							<h1>
 								{results.filter(Boolean).length +
 									(unit.match ? (matchMistakes === 0 ? 1 : 0) : 0)}{" "}

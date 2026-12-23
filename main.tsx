@@ -1,3 +1,4 @@
+import { courseColor } from "./palette";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -1205,7 +1206,7 @@ function App() {
 			return (
 				<div className="reader view-enter">
 					<section className="center">
-						<Medal size={54} color="#F59E0B" />
+						<Medal size={54} color="#d9a866" />
 						<h1>
 							{profile.results[0].score} / {profile.results[0].size}
 						</h1>
@@ -1418,7 +1419,7 @@ function App() {
 									<div
 										key={sub.slug}
 										className="unit-card"
-										style={{ margin: 0, borderTop: `4px solid ${sub.color}` }}
+										style={{ margin: 0, borderTop: `4px solid ${courseColor(sub.slug)}` }}
 									>
 										<h3 style={{ marginTop: 0 }} dir="auto">
 											{l(sub.title)}
@@ -1498,7 +1499,7 @@ function App() {
 							<progress
 								max={10}
 								value={Math.min(10, quizHistory.length)}
-								style={{ ["--bar-color" as string]: "#7C5CFA" }}
+								style={{ ["--bar-color" as string]: "#95532f" }}
 							/>
 						</div>
 						<div className="stat-card">
@@ -1516,7 +1517,7 @@ function App() {
 							<progress
 								max={7}
 								value={Math.min(7, streak)}
-								style={{ ["--bar-color" as string]: "#F59E0B" }}
+								style={{ ["--bar-color" as string]: "#d9a866" }}
 							/>
 						</div>
 					</div>
@@ -1539,7 +1540,7 @@ function App() {
 									<progress
 										max={sub.lessonCount}
 										value={done}
-										style={{ ["--bar-color" as string]: sub.color }}
+										style={{ ["--bar-color" as string]: courseColor(sub.slug) }}
 									/>
 								</div>
 							);
@@ -1882,7 +1883,7 @@ function App() {
 								style={{
 									background: "rgba(255,255,255,0.16)",
 									borderColor: "rgba(255,255,255,0.35)",
-									color: "#FFFFFF",
+									color: "#fffcf6",
 								}}
 								onClick={() => navigate("2")}
 							>
@@ -1917,7 +1918,7 @@ function App() {
 						<progress
 							max={6}
 							value={Math.min(6, savedCount)}
-							style={{ ["--bar-color" as string]: "#F59E0B" }}
+							style={{ ["--bar-color" as string]: "#d9a866" }}
 						/>
 					</div>
 					<div className="stat-card">
@@ -1926,7 +1927,7 @@ function App() {
 						<progress
 							max={5}
 							value={Math.min(5, mistakesList.length)}
-							style={{ ["--bar-color" as string]: "#7C5CFA" }}
+							style={{ ["--bar-color" as string]: "#95532f" }}
 						/>
 					</div>
 				</div>

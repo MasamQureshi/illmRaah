@@ -1,3 +1,4 @@
+import { courseColor } from "./palette";
 import { useState } from "react";
 import {
 	ArrowLeft,
@@ -149,7 +150,7 @@ export function SubjectShelf({
 								key={sub.slug}
 								type="button"
 								className="subject-card"
-								style={{ ["--subj-color" as string]: sub.color }}
+								style={{ ["--subj-color" as string]: courseColor(sub.slug) }}
 								onClick={() => onOpenSubject(sub.slug)}
 							>
 								<div className="subject-top">
@@ -183,7 +184,7 @@ export function SubjectShelf({
 									<progress
 										max={sub.lessonCount}
 										value={done}
-										style={{ ["--bar-color" as string]: sub.color, height: 8 }}
+										style={{ ["--bar-color" as string]: courseColor(sub.slug), height: 8 }}
 									/>
 								</div>
 							</button>
@@ -271,13 +272,13 @@ export function CourseView({
 			</button>
 
 			<section
-				style={{ borderTop: `5px solid ${sub.color}` }}
+				style={{ borderTop: `5px solid ${courseColor(sub.slug)}` }}
 			>
 				<div className="between">
 					<div className="row" style={{ gap: 14 }}>
 						<span
 							className="cover"
-							style={{ background: sub.color, width: 58, height: 58 }}
+							style={{ background: courseColor(sub.slug), width: 58, height: 58 }}
 						>
 							<Icon />
 						</span>
@@ -333,7 +334,7 @@ export function CourseView({
 					<progress
 						max={sub.lessonCount}
 						value={done}
-						style={{ ["--bar-color" as string]: sub.color }}
+						style={{ ["--bar-color" as string]: courseColor(sub.slug) }}
 					/>
 				</div>
 			</section>
@@ -393,7 +394,7 @@ export function CourseView({
 												<Bookmark
 													size={18}
 													fill="currentColor"
-													color="#F59E0B"
+													color="#d9a866"
 												/>
 											)}
 											<ArrowRight />
@@ -516,7 +517,7 @@ export function LessonView({
 				</div>
 			</div>
 
-			<section style={{ borderTop: `5px solid ${pack.color}` }}>
+			<section style={{ borderTop: `5px solid ${courseColor(pack.slug)}` }}>
 				<div className="between">
 					<small>
 						{l(pack.title)} · {l("Unit|باب|باب")} {uIdx + 1} ·{" "}
