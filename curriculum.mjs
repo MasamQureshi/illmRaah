@@ -1,5 +1,5 @@
-import {writeFileSync} from 'node:fs'
-const lines=`Understanding fractions|کسروں کی پہچان|کسراں دی پہچان
+import { writeFileSync } from "node:fs";
+const lines = `Understanding fractions|کسروں کی پہچان|کسراں دی پہچان
 Count equal parts|برابر حصے گنیں|برابر حصے گنو
 Cut a roti into 4 equal pieces. Take 3. The numerator counts pieces taken. The denominator counts all equal pieces.|روٹی کے 4 برابر ٹکڑے کریں اور 3 لیں۔ شمار کنندہ لیے گئے ٹکڑے اور نسب نما کل برابر ٹکڑے بتاتا ہے۔|روٹی دے 4 برابر ٹکڑے کرو تے 3 لو۔ اُتلا ہندسہ لَئے ٹکڑے تے تھلّا سارے برابر ٹکڑے دسدا اے۔
 3/4
@@ -28,26 +28,120 @@ Adding and subtracting|جمع اور تفریق|جمع تے تفریق
 Combine equal pieces|برابر حصے ملائیں|برابر حصے جوڑو
 Add half a roti and a quarter. Change half to two quarters first. To subtract one quarter from three, two quarters remain.|آدھی روٹی میں چوتھائی ملائیں۔ آدھے کو پہلے دو چوتھائی لکھیں۔ تین چوتھائی سے ایک چوتھائی نکالیں تو دو بچتے ہیں۔|ادھی روٹی وچ چوتھائی رلاؤ۔ ادھ نوں پہلے دو چوتھائیاں لکھو۔ تن چوتھائیاں وچوں اک کڈھو تے دو بچدیاں نیں۔
 1/2 + 1/4 = 3/4
-Match denominators, then add or subtract numerators.|نچلے اعداد برابر کریں پھر اوپر جمع یا تفریق کریں۔|تھلے برابر کرو فیر اُتے جمع یا تفریق کرو۔`.split('\n')
-const lessons=Array.from({length:6},(_,i)=>lines.slice(i*5,i*5+5))
-const bank=[]
-for(let i=0;i<12;i++){
-const d=i>>2,b=i+3,a=i%4+1,k=d+2
-function add(t,p,answer,e,choices,visual){bank.push({id:bank.length,t,d,p,a:String(answer),e,choices,visual})}
-const frac=a+'/'+b
-add(0,i%2?`Roti pieces shared: ${a} of ${b}. Write the fraction.|روٹی کے ${b} میں سے ${a} ٹکڑے بانٹے۔ کسر لکھیں۔|روٹی دے ${b} وچوں ${a} ٹکڑے ونڈے۔ کسر لکھو۔`:'What fraction is shaded?|رنگین حصہ کتنا ہے؟|رنگیا حصہ کِنّا اے؟',frac,'■ / (■ + □) → '+frac,undefined,[a,b])
-const x=b+(i%3-1)*(d+1),names=['Proper|واجب|واجب','Improper|غیر واجب|غیر واجب']
-add(1,'Which type?|کون سی قسم؟|کیہڑی قسم؟',names[Number(x>=b)],x+(x<b?' < ':x===b?' = ':' > ')+b,names,[x,b])
-add(2,'Find the missing number|خالی جگہ بھریں|خالی تھاں بھرو',a*k,frac+' = '+a+' × '+k+' / ('+b+' × '+k+') = '+a*k+'/'+(b*k),undefined)
-bank.at(-1).p+='\n'+frac+' = ?/'+(b*k)
-const c=d===0?a+1:d===1?a:i===9?2*a:a+1,f=d===0?b:i===9?2*b:b+(i%2?2:-1)
-add(3,'Compare|موازنہ کریں|مقابلہ کرو',a*f===c*b?'=':a*f>c*b?'>':'<',a*f+'/'+(b*f)+'   '+(a*f===c*b?'=':a*f>c*b?'>':'<')+'   '+c*b+'/'+(b*f),['<','=','>'])
-bank.at(-1).p+='\n'+frac+' ? '+c+'/'+f
-const y=2*a+1+d*a
-add(4,'Simplify fully|سادہ ترین صورت لکھیں|سب توں سادہ شکل لکھو',a+'/'+y,'('+a*k+' ÷ '+k+') / ('+y*k+' ÷ '+k+') = '+a+'/'+y)
-bank.at(-1).p+='\n'+a*k+'/'+(y*k)
-const m=d+1,op=i%2?'−':'+',r=a*m+(i%2?-1:1)
-add(5,'Calculate|حل کریں|حل کرو',r+'/'+(b*m),a*m+'/'+(b*m)+' '+op+' 1/'+(b*m)+' = '+r+'/'+(b*m))
-bank.at(-1).p+='\n'+frac+' '+op+' 1/'+(b*m)
+Match denominators, then add or subtract numerators.|نچلے اعداد برابر کریں پھر اوپر جمع یا تفریق کریں۔|تھلے برابر کرو فیر اُتے جمع یا تفریق کرو۔`.split(
+	"\n",
+);
+const lessons = Array.from({ length: 6 }, (_, i) =>
+	lines.slice(i * 5, i * 5 + 5),
+);
+const bank = [];
+for (let i = 0; i < 12; i++) {
+	const d = i >> 2,
+		b = i + 3,
+		a = (i % 4) + 1,
+		k = d + 2;
+	function add(t, p, answer, e, choices, visual) {
+		bank.push({
+			id: bank.length,
+			t,
+			d,
+			p,
+			a: String(answer),
+			e,
+			choices,
+			visual,
+		});
+	}
+	const frac = a + "/" + b;
+	add(
+		0,
+		i % 2
+			? `Roti pieces shared: ${a} of ${b}. Write the fraction.|روٹی کے ${b} میں سے ${a} ٹکڑے بانٹے۔ کسر لکھیں۔|روٹی دے ${b} وچوں ${a} ٹکڑے ونڈے۔ کسر لکھو۔`
+			: "What fraction is shaded?|رنگین حصہ کتنا ہے؟|رنگیا حصہ کِنّا اے؟",
+		frac,
+		"■ / (■ + □) → " + frac,
+		undefined,
+		[a, b],
+	);
+	const x = b + ((i % 3) - 1) * (d + 1),
+		names = ["Proper|واجب|واجب", "Improper|غیر واجب|غیر واجب"];
+	add(
+		1,
+		"Which type?|کون سی قسم؟|کیہڑی قسم؟",
+		names[Number(x >= b)],
+		x + (x < b ? " < " : x === b ? " = " : " > ") + b,
+		names,
+		[x, b],
+	);
+	add(
+		2,
+		"Find the missing number|خالی جگہ بھریں|خالی تھاں بھرو",
+		a * k,
+		frac +
+			" = " +
+			a +
+			" × " +
+			k +
+			" / (" +
+			b +
+			" × " +
+			k +
+			") = " +
+			a * k +
+			"/" +
+			b * k,
+		undefined,
+	);
+	bank.at(-1).p += "\n" + frac + " = ?/" + b * k;
+	const c = d === 0 ? a + 1 : d === 1 ? a : i === 9 ? 2 * a : a + 1,
+		f = d === 0 ? b : i === 9 ? 2 * b : b + (i % 2 ? 2 : -1);
+	add(
+		3,
+		"Compare|موازنہ کریں|مقابلہ کرو",
+		a * f === c * b ? "=" : a * f > c * b ? ">" : "<",
+		a * f +
+			"/" +
+			b * f +
+			"   " +
+			(a * f === c * b ? "=" : a * f > c * b ? ">" : "<") +
+			"   " +
+			c * b +
+			"/" +
+			b * f,
+		["<", "=", ">"],
+	);
+	bank.at(-1).p += "\n" + frac + " ? " + c + "/" + f;
+	const y = 2 * a + 1 + d * a;
+	add(
+		4,
+		"Simplify fully|سادہ ترین صورت لکھیں|سب توں سادہ شکل لکھو",
+		a + "/" + y,
+		"(" +
+			a * k +
+			" ÷ " +
+			k +
+			") / (" +
+			y * k +
+			" ÷ " +
+			k +
+			") = " +
+			a +
+			"/" +
+			y,
+	);
+	bank.at(-1).p += "\n" + a * k + "/" + y * k;
+	const m = d + 1,
+		op = i % 2 ? "−" : "+",
+		r = a * m + (i % 2 ? -1 : 1);
+	add(
+		5,
+		"Calculate|حل کریں|حل کرو",
+		r + "/" + b * m,
+		a * m + "/" + b * m + " " + op + " 1/" + b * m + " = " + r + "/" + b * m,
+	);
+	bank.at(-1).p += "\n" + frac + " " + op + " 1/" + b * m;
 }
-writeFileSync('public/pack.json',JSON.stringify({version:1,lessons,bank}))
+writeFileSync(
+	"public/pack.json",
+	JSON.stringify({ version: 1, lessons, bank }),
+);
