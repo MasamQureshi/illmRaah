@@ -1,426 +1,618 @@
 import { useState } from "react";
 import {
+	ArrowLeft,
+	ArrowRight,
+	Bookmark,
+	Calculator,
+	Check,
+	CheckCircle2,
+	CloudDownload,
+	Globe2,
+	Languages,
+	Lightbulb,
+	Microscope,
+	MoonStar,
+	PenLine,
+	Search,
+	Trash2,
+} from "lucide-react";
+import { Diagram } from "./Diagrams";
+import { QuestionCard } from "./Quiz";
+import {
+	day,
+	formatBytes,
+	type LessonQuestion,
+	type MistakeItem,
+	type PackManifest,
+	type Profile,
+	type SubjectPack,
+	type SubjectSummary,
+} from "./engine";
+
+export const subjectIcons = [
 	Calculator,
 	Languages,
 	PenLine,
 	Microscope,
 	Globe2,
 	MoonStar,
-	ArrowRight,
-	Check,
-	Bookmark,
-	Search,
-} from "lucide-react";
-import type { Profile } from "./engine";
-import source from "./units.txt?raw";
-const lines = source.trim().split(/\r?\n/);
-export const units = Array.from({ length: 20 }, (_, i) =>
-	lines.slice(i * 5, i * 5 + 5),
-);
-export const subjects = [
-	"Mathematics|ریاضی|حساب",
-	"English|انگریزی|انگریزی",
-	"Urdu|اردو|اردو",
-	"Science|سائنس|سائنس",
-	"Social Studies|معاشرتی علوم|معاشرتی علوم",
-	"Islamiat|اسلامیات|اسلامیات",
 ];
-const icons = [Calculator, Languages, PenLine, Microscope, Globe2, MoonStar];
-type Props = {
-	p: Profile;
-	l: (s: string) => string;
-	go: (n: number) => void;
-	update: (x: Partial<Profile>) => void;
+
+export const countSubjectDone = (p: Profile, sub: SubjectSummary) => {
+	const doneSet = new Set(p.completedLessons || []);
+	let count = 0;
+	for (const u of sub.units) {
+		for (const les of u.lessons) {
+			if (doneSet.has(les.id)) count++;
+		}
+	}
+	return count;
 };
-const all = "My courses|میرے مضامین|میرے مضمون";
-const practice = "Practice|مشق|مشق";
-const count = (p: Profile, i: number) =>
-	i
-		? units.filter((_, j) => Math.floor(j / 4) + 1 === i && p.read?.includes(j))
-				.length
-		: p.done.length;
-export function Shelf({
+
+export function SubjectShelf({
+	manifest,
+	downloaded,
 	p,
 	l,
-	go,
+	onOpenSubject,
+	onOpenLesson,
 	search = false,
-}: Props & { search?: boolean }) {
-	const [query, Q] = useState("");
-	const matches = subjects.flatMap((s, i) =>
-		[
-			s,
-			...(i === 0
-				? [
-						"addition subtraction multiplication division number patterns perimeter|جمع تفریق ضرب تقسیم ترتیب محیط|جمع تفریق ضرب ونڈ گھیرا",
-					]
-				: units.slice(i * 4 - 4, i * 4).map((u) => u[0])),
+	showViewAll = false,
+	onViewAll,
+}: {
+	manifest: PackManifest | null;
+	downloaded: Record<string, number>;
+	p: Profile;
+	l: (s: string) => string;
+	onOpenSubject: (slug: string) => void;
+	onOpenLesson?: (slug: string, lessonId: string) => void;
+	search?: boolean;
+	showViewAll?: boolean;
+	onViewAll?: () => void;
+}) {
+	const [query, setQuery] = useState("");
+	const q = query.trim().toLowerCase();
+
+	if (!manifest) return null;
+
+	const matchedSubjects = manifest.subjects.filter((sub) => {
+		if (!q) return true;
+		const blob = [
+			sub.title,
+			sub.description,
+			...sub.units.flatMap((u) => [
+				u.title,
+				u.summary,
+				...u.lessons.map((x) => `${x.title} ${x.summary}`),
+			]),
 		]
 			.join(" ")
-			.toLowerCase()
-			.includes(query.trim().toLowerCase())
-			? [i]
-			: [],
-	);
+			.toLowerCase();
+		return blob.includes(q);
+	});
+
+	const matchingLessons =
+		search && q && onOpenLesson
+			? manifest.subjects.flatMap((sub) =>
+					sub.units.flatMap((u) =>
+						u.lessons
+							.filter((les) =>
+								`${les.title} ${les.summary} ${u.title}`
+									.toLowerCase()
+									.includes(q),
+							)
+							.map((les) => ({ sub, unit: u, les })),
+					),
+				)
+			: [];
+
 	return (
-		<div className="shelf">
+		<div className="view-enter">
 			<div className="between">
-				<h2>{l(all)}</h2>
+				<h2 style={{ margin: 0 }}>
+					{l("All Six Subjects|تمام چھ مضامین|سارے چھ مضمون")}
+				</h2>
 				{search ? (
 					<label className="search">
-						<Search />
+						<Search aria-hidden="true" />
 						<input
 							type="search"
-							placeholder={l("Search subjects|مضمون تلاش کریں|مضمون لبھو")}
+							aria-label={l(
+								"Search subjects or lessons|مضمون یا سبق تلاش کریں|مضمون یا سبق لبھو",
+							)}
+							placeholder={l(
+								"Search subjects or topics…|مضمون یا موضوع تلاش کریں…|مضمون یا موضوع لبھو…",
+							)}
 							value={query}
-							onChange={(e) => Q(e.target.value)}
+							onChange={(e) => setQuery(e.target.value)}
 						/>
 					</label>
-				) : (
-					<button onClick={() => go(1)}>
+				) : showViewAll && onViewAll ? (
+					<button type="button" className="ghost-btn" onClick={onViewAll}>
 						{l("View all|سب دیکھیں|سارے ویکھو")}
 						<ArrowRight />
 					</button>
-				)}
+				) : null}
 			</div>
-			<div className="courses">
-				{matches.map((i) => {
-					const Icon = icons[i],
-						n = count(p, i),
-						total = i ? 4 : 6;
-					return (
-						<button key={subjects[i]} onClick={() => go(10 + i)}>
-							<span className="cover">
-								<Icon strokeWidth={1.6} />
-							</span>
-							<span>
-								<strong>{l(subjects[i])}</strong>
-								<small>
-									{n}/{total} {l("lessons|اسباق|سبق")}
-								</small>
-								<progress max={total} value={n} />
-							</span>
-							<ArrowRight />
-						</button>
-					);
-				})}
-			</div>
-			{!matches.length && (
-				<p>{l("No matching subjects|مضمون نہیں ملا|مضمون نہیں لبھیا")}</p>
-			)}
-		</div>
-	);
-}
-export function Course({ p, l, go, update, i }: Props & { i: number }) {
-	const part = units.slice((i - 1) * 4, i * 4);
-	const misses = Object.entries(p.responses || {}).filter(
-		([k, v]) => Math.floor(+k / 8) === i - 1 && !v,
-	);
-	return (
-		<>
-			<button onClick={() => go(1)}>← {l(all)}</button>
-			<section>
-				<h1>{l(subjects[i])}</h1>
-				<button className="primary" onClick={() => go(70 + i)}>
-					{l("Subject quiz · 8|مشق · 8|مشق · 8")}
-				</button>
-				<progress max={4} value={count(p, i)} />
-				{part.map((u, j) => {
-					const idx = (i - 1) * 4 + j;
-					return (
-						<div className="line" key={u[0]}>
+
+			{matchedSubjects.length > 0 ? (
+				<div className="courses">
+					{matchedSubjects.map((sub) => {
+						const Icon = subjectIcons[sub.index] || Calculator;
+						const done = countSubjectDone(p, sub);
+						const pct = sub.lessonCount
+							? Math.round((done / sub.lessonCount) * 100)
+							: 0;
+						const isSaved = !!downloaded[sub.slug];
+						return (
 							<button
-								className="topic"
-								onClick={() => {
-									update({ lastUnit: idx });
-									go(20 + idx);
-								}}
+								key={sub.slug}
+								type="button"
+								className="subject-card"
+								style={{ ["--subj-color" as string]: sub.color }}
+								onClick={() => onOpenSubject(sub.slug)}
 							>
-								<span>{p.read?.includes(idx) ? <Check /> : "0" + (j + 1)}</span>
-								<bdi>{l(u[0])}</bdi>
-								{p.marks?.includes(idx) && <Bookmark />}
+								<div className="subject-top">
+									<span className="cover">
+										<Icon strokeWidth={1.9} />
+									</span>
+									{isSaved ? (
+										<span className="tag done">
+											<Check size={13} />
+											{l("Offline|آف لائن|آف لائن")}
+										</span>
+									) : (
+										<span className="tag">
+											{sub.unitCount} {l("units|ابواب|باب")}
+										</span>
+									)}
+								</div>
+								<div>
+									<strong dir="auto">{l(sub.title)}</strong>
+									<p className="subject-desc" dir="auto">
+										{l(sub.description)}
+									</p>
+								</div>
+								<div style={{ width: "100%" }}>
+									<div className="subject-meta">
+										<span>
+											{done}/{sub.lessonCount} {l("lessons|اسباق|سبق")}
+										</span>
+										<span>{pct}%</span>
+									</div>
+									<progress
+										max={sub.lessonCount}
+										value={done}
+										style={{ ["--bar-color" as string]: sub.color, height: 8 }}
+									/>
+								</div>
+							</button>
+						);
+					})}
+				</div>
+			) : (
+				<section className="empty-state">
+					<Search />
+					<p>
+						{l(
+							"No subjects or lessons matched your search.|آپ کی تلاش کے مطابق کوئی مضمون نہیں ملا۔|تہاڈی کھوج نال کوئی مضمون نہیں لبھیا۔",
+						)}
+					</p>
+					<button type="button" onClick={() => setQuery("")}>
+						{l("Clear search|تلاش صاف کریں|کھوج صاف کرو")}
+					</button>
+				</section>
+			)}
+
+			{matchingLessons.length > 0 && (
+				<section>
+					<h3>
+						{l("Matching lessons|متعلقہ اسباق|رلدے سبق")} (
+						{matchingLessons.length})
+					</h3>
+					{matchingLessons.slice(0, 8).map(({ sub, unit, les }) => (
+						<div className="lesson-row" key={les.id}>
+							<button
+								type="button"
+								className="lesson-link"
+								onClick={() => onOpenLesson?.(sub.slug, les.id)}
+							>
+								<span className="lesson-title-wrap">
+									<strong dir="auto">{l(les.title)}</strong>
+									<small>
+										{l(sub.title)} · {l(unit.title)}
+									</small>
+								</span>
 								<ArrowRight />
 							</button>
-							<button onClick={() => go(50 + idx)}>{l(practice)}</button>
 						</div>
-					);
-				})}
-			</section>
-			{misses.length > 0 && (
-				<section>
-					<h2>{l("Try again|دوبارہ کوشش کریں|فیر کوشش کرو")}</h2>
-					{misses.map(([k]) => (
-						<button key={k} onClick={() => go(50 + Math.floor(+k / 2))}>
-							{l(units[Math.floor(+k / 2)][2 + (+k % 2)])}
-						</button>
 					))}
 				</section>
 			)}
-		</>
-	);
-}
-export function Reader({
-	p,
-	l,
-	go,
-	update,
-	j,
-	quiz,
-}: Props & { j: number; quiz: boolean }) {
-	const i = Math.floor(j / 4) + 1,
-		u = units[j],
-		marks = p.marks || [],
-		saved = marks.includes(j);
-	const [state, set] = useState(
-		p.drills?.[j] || {
-			order: Math.random() < 0.5 ? [1, 0] : [0, 1],
-			flip: Math.random() < 0.5,
-			picks: [] as number[],
-			pos: 0,
-		},
-	);
-	const { order, flip, picks, pos } = state;
-	const save = (x: typeof state) => {
-		set(x);
-		update({ lastUnit: j, drills: { ...p.drills, [j]: x } });
-	};
-	const correct = order[pos],
-		answered = picks.length > pos;
-	const choices = u[4].split(" / ");
-	const title = <button onClick={() => go(10 + i)}>← {l(subjects[i])}</button>;
-	if (quiz && pos === 2)
-		return (
-			<div className="reader">
-				{title}
-				<section>
-					<h1>{picks.filter((v, n) => v === order[n]).length} / 2</h1>
-					{order.map((v, n) => (
-						<p key={v}>
-							{picks[n] === v ? "✓" : "✗"} {l(u[2 + v])}{" "}
-							<strong>{l(choices[v])}</strong>
-						</p>
-					))}
-					<button
-						onClick={() =>
-							save({
-								order: [order[1], order[0]],
-								flip: !flip,
-								picks: [],
-								pos: 0,
-							})
-						}
-					>
-						{l("Retry|دوبارہ|فیر")}
-					</button>
-					<button
-						className="primary"
-						onClick={() => go(j % 4 === 3 ? 10 + i : 21 + j)}
-					>
-						{l("Continue|جاری رکھیں|اگے ودھو")}
-						<ArrowRight />
-					</button>
-				</section>
-			</div>
-		);
-	return (
-		<div className="reader">
-			{title}
-			<section>
-				<div className="between">
-					<small>
-						{l(subjects[i])} · {(j % 4) + 1}/4
-					</small>
-					<button
-						aria-pressed={saved}
-						aria-label={l("Bookmark|نشانی|نشانی")}
-						onClick={() =>
-							update({
-								marks: saved ? marks.filter((v) => v !== j) : [...marks, j],
-							})
-						}
-					>
-						<Bookmark fill={saved ? "currentColor" : "none"} />
-					</button>
-				</div>
-				<h1 dir={i === 2 ? "rtl" : undefined}>{l(u[0])}</h1>
-				{!quiz ? (
-					<>
-						<p dir={i === 2 ? "rtl" : undefined}>{l(u[1])}</p>
-						<button
-							className="primary"
-							onClick={() => {
-								if (pos === 2) save({ order, flip: !flip, picks: [], pos: 0 });
-								go(50 + j);
-							}}
-						>
-							{l("Check your understanding|اپنی سمجھ جانچیں|اپنی سمجھ ویکھو")}
-							<ArrowRight />
-						</button>
-					</>
-				) : (
-					<>
-						<progress value={pos + 1} max={2} />
-						<h2 dir="auto">{l(u[2 + correct])}</h2>
-						{(flip ? [1, 0] : [0, 1]).map((v) => (
-							<button
-								className="choice"
-								key={v}
-								disabled={answered}
-								aria-pressed={picks[pos] === v}
-								onClick={() => {
-									const x = { ...state, picks: [...picks, v] };
-									set(x);
-									update({
-										lastUnit: j,
-										drills: { ...p.drills, [j]: x },
-										responses: {
-											...p.responses,
-											[j * 2 + correct]: v === correct,
-										},
-									});
-								}}
-							>
-								{l(choices[v])}
-								{answered && v === correct && <Check />}
-							</button>
-						))}
-						{answered && (
-							<>
-								<aside>
-									{picks[pos] === correct ? "✓" : "✗"} {l(choices[correct])}
-									<p dir="auto">{l(u[1])}</p>
-								</aside>
-								<button
-									className="primary"
-									onClick={() => {
-										const x = { ...state, pos: pos + 1 };
-										set(x);
-										update({
-											drills: { ...p.drills, [j]: x },
-											read:
-												pos === 1
-													? [...new Set([...(p.read || []), j])]
-													: p.read,
-										});
-									}}
-								>
-									{l("Next|اگلا|اگلا")}
-								</button>
-							</>
-						)}
-					</>
-				)}
-			</section>
 		</div>
 	);
 }
-export function PracticeMenu({ p, l, go }: Props) {
+
+export function CourseView({
+	sub,
+	downloadedBytes,
+	downloading,
+	p,
+	l,
+	onBack,
+	onOpenLesson,
+	onOpenUnitQuiz,
+	onDownload,
+	onRemove,
+}: {
+	sub: SubjectSummary;
+	downloadedBytes: number;
+	downloading: boolean;
+	p: Profile;
+	l: (s: string) => string;
+	onBack: () => void;
+	onOpenLesson: (lessonId: string) => void;
+	onOpenUnitQuiz: (unitId: string) => void;
+	onDownload: () => void;
+	onRemove: () => void;
+}) {
+	const Icon = subjectIcons[sub.index] || Calculator;
+	const doneSet = new Set(p.completedLessons || []);
+	const savedSet = new Set(p.savedLessons || []);
+	const done = countSubjectDone(p, sub);
+	const remaining = sub.lessonCount - done;
+	const isUrduSubject = sub.slug === "urdu";
+
 	return (
-		<section>
-			<h2>{l("Subject quizzes|مضامین کے سوالات|مضموناں دے سوال")}</h2>
-			<div className="exams">
-				{subjects.slice(1).map((s, index) => (
-					<button key={s} onClick={() => go(71 + index)}>
-						{l(s)} <small>{p.exams?.[index + 1]?.pos ?? 0}/8</small>
-						<ArrowRight />
-					</button>
-				))}
-			</div>
-		</section>
-	);
-}
-export function Exam({ p, l, go, update, i }: Props & { i: number }) {
-	function fresh() {
-		return {
-			ids: Array.from({ length: 8 }, (_, k) => 8 * (i - 1) + k).sort(
-				() => Math.random() - 0.5,
-			),
-			pos: 0,
-			answers: [] as number[],
-		};
-	}
-	const [state, set] = useState(p.exams?.[i] || fresh());
-	const { ids, pos, answers } = state;
-	const options = (k: number) => units[Math.floor(k / 2)][4].split(" / ");
-	const answer = (k: number) => l(options(k)[k % 2]);
-	function save(x: typeof state) {
-		set(x);
-		update({
-			exams: { ...p.exams, [i]: x },
-			responses: {
-				...p.responses,
-				...Object.fromEntries(
-					x.answers.map((v, n) => [x.ids[n], v === x.ids[n]]),
-				),
-			},
-		});
-	}
-	const k = ids[pos],
-		u = units[Math.floor(k / 2)],
-		done = answers.length > pos;
-	const errors = ids.filter((id, n) => answers[n] !== id);
-	return (
-		<div className="reader">
-			<button onClick={() => go(10 + i)}>← {l(subjects[i])}</button>
-			<section>
-				{pos === 8 ? (
-					<>
-						<h1>{8 - errors.length}/8</h1>
-						{errors.map((id) => (
-							<div className="line" key={id}>
-								<button
-									className="topic"
-									onClick={() => go(20 + Math.floor(id / 2))}
-								>
-									{l(units[Math.floor(id / 2)][2 + (id % 2)])} · {answer(id)}
-									<ArrowRight />
-								</button>
-							</div>
-						))}
-						<button className="primary" onClick={() => save(fresh())}>
-							{l("Try again|دوبارہ کوشش کریں|فیر کوشش کرو")}
-						</button>
-					</>
-				) : (
-					<>
-						<small>
-							{l(subjects[i])} · {pos + 1}/8
-						</small>
-						<progress max={8} value={pos + 1} />
-						{[3, 7, 12].includes(Math.floor(k / 2)) && (
-							<p dir="auto">{l(u[1])}</p>
-						)}
-						<h2 dir="auto">{l(u[2 + (k % 2)])}</h2>
-						{[k - (k % 2), k - (k % 2) + 1]
-							.sort((a, b) => (ids[0] % 2 ? b - a : a - b))
-							.map((v) => (
-								<button
-									className="choice"
-									disabled={done}
-									aria-pressed={answers[pos] === v}
-									key={v}
-									onClick={() => save({ ...state, answers: [...answers, v] })}
-								>
-									{answer(v)}
-									{done && v === k && <Check />}
-								</button>
-							))}
-						{done && (
+		<div className="view-enter">
+			<button type="button" className="ghost-btn" onClick={onBack}>
+				<ArrowLeft />
+				{l("All Subjects|تمام مضامین|سارے مضمون")}
+			</button>
+
+			<section
+				style={{ borderTop: `5px solid ${sub.color}` }}
+			>
+				<div className="between">
+					<div className="row" style={{ gap: 14 }}>
+						<span
+							className="cover"
+							style={{ background: sub.color, width: 58, height: 58 }}
+						>
+							<Icon />
+						</span>
+						<div>
+							<h1 style={{ margin: 0, fontSize: "clamp(24px, 3vw, 34px)" }} dir={isUrduSubject ? "rtl" : "auto"}>
+								{l(sub.title)}
+							</h1>
+							<p style={{ margin: "4px 0 0" }} dir={isUrduSubject ? "rtl" : "auto"}>
+								{l(sub.description)}
+							</p>
+						</div>
+					</div>
+					<div className="row">
+						{downloadedBytes > 0 ? (
 							<>
-								<aside>
-									{answers[pos] === k ? "✓" : "✗"} {answer(k)}
-									<p dir="auto">{l(u[1])}</p>
-								</aside>
+								<span className="tag done">
+									<Check size={14} />
+									{l("Offline ready|آف لائن تیار|آف لائن تیار")} ·{" "}
+									{formatBytes(downloadedBytes)}
+								</span>
 								<button
-									className="primary"
-									onClick={() => save({ ...state, pos: pos + 1 })}
+									type="button"
+									className="ghost-btn"
+									aria-label={l("Remove download|ڈاؤن لوڈ ہٹائیں|ڈاؤن لوڈ ہٹاؤ")}
+									onClick={onRemove}
 								>
-									{l("Next|اگلا|اگلا")}
+									<Trash2 />
 								</button>
 							</>
+						) : (
+							<button
+								type="button"
+								disabled={downloading}
+								onClick={onDownload}
+							>
+								<CloudDownload />
+								{downloading
+									? l("Saving…|محفوظ ہو رہا ہے…|محفوظ ہو ریا اے…")
+									: `${l("Save offline|آف لائن محفوظ|آف لائن سانبھو")} (${formatBytes(sub.bytes)})`}
+							</button>
 						)}
-					</>
-				)}
+					</div>
+				</div>
+
+				<div style={{ marginTop: 16 }}>
+					<div className="subject-meta">
+						<span>
+							{done} {l("completed|مکمل|مکمل")} · {remaining}{" "}
+							{l("remaining|باقی|باقی")}
+						</span>
+						<span>{Math.round((done / sub.lessonCount) * 100)}%</span>
+					</div>
+					<progress
+						max={sub.lessonCount}
+						value={done}
+						style={{ ["--bar-color" as string]: sub.color }}
+					/>
+				</div>
 			</section>
+
+			{sub.units.map((unit, uIdx) => {
+				const unitDone = unit.lessons.filter((x) => doneSet.has(x.id)).length;
+				const qScore = p.unitScores?.[unit.id];
+				return (
+					<div className="unit-card" key={unit.id}>
+						<div className="between">
+							<div>
+								<small>
+									{l("Unit|باب|باب")} {uIdx + 1} · {unitDone}/
+									{unit.lessons.length} {l("done|مکمل|مکمل")}
+								</small>
+								<h2 style={{ margin: "4px 0" }} dir={isUrduSubject ? "rtl" : "auto"}>
+									{l(unit.title)}
+								</h2>
+								<p style={{ margin: 0, fontSize: 14 }} dir={isUrduSubject ? "rtl" : "auto"}>
+									{l(unit.summary)}
+								</p>
+							</div>
+							<button
+								type="button"
+								className="primary"
+								onClick={() => onOpenUnitQuiz(unit.id)}
+							>
+								{qScore
+									? `${l("Unit Quiz|باب کی مشق|باب دی مشق")} · ${qScore.score}/${qScore.total}`
+									: l("Take Unit Quiz|باب کی مشق کریں|باب دی مشق کرو")}
+							</button>
+						</div>
+
+						<div style={{ marginTop: 12 }}>
+							{unit.lessons.map((les, lIdx) => {
+								const isDone = doneSet.has(les.id);
+								const isSaved = savedSet.has(les.id);
+								return (
+									<div className="lesson-row" key={les.id}>
+										<button
+											type="button"
+											className="lesson-link"
+											onClick={() => onOpenLesson(les.id)}
+										>
+											<span className={`lesson-num ${isDone ? "done" : ""}`}>
+												{isDone ? <Check size={16} /> : `${uIdx + 1}.${lIdx + 1}`}
+											</span>
+											<span className="lesson-title-wrap">
+												<strong dir={isUrduSubject ? "rtl" : "auto"}>
+													{l(les.title)}
+												</strong>
+												<small dir={isUrduSubject ? "rtl" : "auto"}>
+													{l(les.summary)}
+												</small>
+											</span>
+											{isSaved && (
+												<Bookmark
+													size={18}
+													fill="currentColor"
+													color="#F59E0B"
+												/>
+											)}
+											<ArrowRight />
+										</button>
+									</div>
+								);
+							})}
+						</div>
+					</div>
+				);
+			})}
+		</div>
+	);
+}
+
+export function LessonView({
+	pack,
+	lessonId,
+	p,
+	l,
+	update,
+	onBack,
+	onOpenLesson,
+	onOpenUnitQuiz,
+}: {
+	pack: SubjectPack;
+	lessonId: string;
+	p: Profile;
+	l: (s: string) => string;
+	update: (x: Partial<Profile>) => void;
+	onBack: () => void;
+	onOpenLesson: (id: string) => void;
+	onOpenUnitQuiz: (unitId: string) => void;
+}) {
+	const flat = pack.units.flatMap((unit, uIdx) =>
+		unit.lessons.map((lesson, lIdx) => ({ unit, uIdx, lesson, lIdx })),
+	);
+	const currentIndex = Math.max(
+		0,
+		flat.findIndex((x) => x.lesson.id === lessonId),
+	);
+	const { unit, uIdx, lesson, lIdx } = flat[currentIndex];
+	const prev = currentIndex > 0 ? flat[currentIndex - 1] : null;
+	const next = currentIndex < flat.length - 1 ? flat[currentIndex + 1] : null;
+
+	const isDone = (p.completedLessons || []).includes(lesson.id);
+	const isSaved = (p.savedLessons || []).includes(lesson.id);
+	const isUrduSubject = pack.slug === "urdu";
+
+	function toggleComplete() {
+		const list = p.completedLessons || [];
+		const updated = isDone
+			? list.filter((x) => x !== lesson.id)
+			: [...new Set([...list, lesson.id])];
+		update({ completedLessons: updated });
+	}
+
+	function toggleBookmark() {
+		const list = p.savedLessons || [];
+		const updated = isSaved
+			? list.filter((x) => x !== lesson.id)
+			: [...new Set([...list, lesson.id])];
+		update({ savedLessons: updated });
+	}
+
+	function recordCheck(q: LessonQuestion, ok: boolean) {
+		const checks = { ...p.lessonChecks, [q.id]: ok };
+		const existing = [...(p.mistakes || [])];
+		const idx = existing.findIndex((m) => m.id === q.id);
+		if (!ok) {
+			const item: MistakeItem = {
+				id: q.id,
+				slug: pack.slug,
+				unitId: unit.id,
+				lessonId: lesson.id,
+				prompt: q.prompt,
+				type: q.type,
+				options: q.options,
+				answer: q.answer,
+				explain: q.explain,
+				date: day(),
+			};
+			if (idx >= 0) existing[idx] = item;
+			else existing.unshift(item);
+		} else if (idx >= 0) {
+			existing.splice(idx, 1);
+		}
+		update({ lessonChecks: checks, mistakes: existing.slice(0, 60) });
+	}
+
+	return (
+		<div className="reader view-enter">
+			<div className="between">
+				<button type="button" className="ghost-btn" onClick={onBack}>
+					<ArrowLeft />
+					{l(pack.title)}
+				</button>
+				<div className="row">
+					<button
+						type="button"
+						aria-pressed={isSaved}
+						aria-label={l("Bookmark lesson|سبق محفوظ کریں|سبق نشانی لاؤ")}
+						onClick={toggleBookmark}
+					>
+						<Bookmark fill={isSaved ? "currentColor" : "none"} />
+						{isSaved
+							? l("Saved|محفوظ|محفوظ")
+							: l("Bookmark|نشانی|نشانی")}
+					</button>
+					<button
+						type="button"
+						className={isDone ? "accent-btn" : "primary"}
+						onClick={toggleComplete}
+					>
+						<CheckCircle2 />
+						{isDone
+							? l("Completed|مکمل شدہ|مکمل")
+							: l("Mark Complete|مکمل کریں|مکمل کرو")}
+					</button>
+				</div>
+			</div>
+
+			<section style={{ borderTop: `5px solid ${pack.color}` }}>
+				<div className="between">
+					<small>
+						{l(pack.title)} · {l("Unit|باب|باب")} {uIdx + 1} ·{" "}
+						{l("Lesson|سبق|سبق")} {lIdx + 1}/{unit.lessons.length}
+					</small>
+					<span className={`tag ${isDone ? "done" : ""}`}>
+						{isDone
+							? l("Completed|مکمل|مکمل")
+							: l("In progress|جاری|جاری")}
+					</span>
+				</div>
+				<h1 dir={isUrduSubject ? "rtl" : "auto"}>{l(lesson.title)}</h1>
+				<p
+					className="lesson-body"
+					dir={isUrduSubject ? "rtl" : "auto"}
+				>
+					{l(lesson.body)}
+				</p>
+
+				{lesson.diagram && <Diagram kind={lesson.diagram} l={l} />}
+
+				<div className="example-box" dir={isUrduSubject ? "rtl" : "auto"}>
+					<strong>{l("Example|مثال|مثال")}</strong>
+					<div>{l(lesson.example)}</div>
+				</div>
+
+				<div className="tip-box" dir={isUrduSubject ? "rtl" : "auto"}>
+					<div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
+						<Lightbulb size={18} />
+						<span>{l(lesson.tip)}</span>
+					</div>
+				</div>
+			</section>
+
+			<section>
+				<h2>{l("Quick Practice|مختصر مشق|چھوٹی مشق")}</h2>
+				<p>
+					{l(
+						"Try these questions to check what you just learned.|اپنی سمجھ جانچنے کے لیے یہ سوالات حل کریں۔|اپنی سمجھ پرکھن لئی ایہ سوال حل کرو۔",
+					)}
+				</p>
+				{lesson.questions.map((q) => (
+					<div
+						key={q.id}
+						style={{
+							borderTop: "1px solid var(--border)",
+							paddingTop: 14,
+							marginTop: 14,
+						}}
+					>
+						<QuestionCard q={q} l={l} onAnswered={(ok) => recordCheck(q, ok)} />
+					</div>
+				))}
+			</section>
+
+			<div className="between" style={{ marginTop: 18 }}>
+				{prev ? (
+					<button type="button" onClick={() => onOpenLesson(prev.lesson.id)}>
+						<ArrowLeft />
+						{l("Previous lesson|پچھلا سبق|پچھلا سبق")}
+					</button>
+				) : (
+					<span />
+				)}
+				<div className="row">
+					<button
+						type="button"
+						className="accent-btn"
+						onClick={() => onOpenUnitQuiz(unit.id)}
+					>
+						{l("Unit Quiz|باب کی مشق|باب دی مشق")}
+					</button>
+					{next && (
+						<button
+							type="button"
+							className="primary"
+							onClick={() => {
+								if (!isDone) {
+									update({
+										completedLessons: [
+											...new Set([
+												...(p.completedLessons || []),
+												lesson.id,
+											]),
+										],
+									});
+								}
+								onOpenLesson(next.lesson.id);
+							}}
+						>
+							{l("Next lesson|اگلا سبق|اگلا سبق")}
+							<ArrowRight />
+						</button>
+					)}
+				</div>
+			</div>
 		</div>
 	);
 }

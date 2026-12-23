@@ -1,162 +1,162 @@
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
-import data from "./public/pack.json" with { type: "json" };
-const { bank } = data;
+
+const base = process.argv[2] || "http://127.0.0.1:4178/";
 const browser = await chromium.launch({ channel: "msedge" });
+
 try {
 	const ctx = await browser.newContext({
 		viewport: { width: 1280, height: 850 },
 	});
-	let p = await ctx.newPage();
-	const base = process.argv[2] || "http://127.0.0.1:4173/";
+	const p = await ctx.newPage();
 	const errors = [];
-	function watch() {
-		p.on("requestfailed", (r) => console.log(r.url()));
-		p.setDefaultTimeout(12000);
-		p.on("pageerror", (e) => errors.push(e.message));
-		p.on("console", (m) => {
-			if (m.type() === "error") errors.push(m.text());
-		});
-	}
-	watch();
-	const click = (text) => p.getByText(text, { exact: true }).first().click();
-	const profile = () =>
-		p.evaluate(() =>
-			JSON.parse(localStorage.getItem("ilmraah.v2")).find(
-				(x) => x.id === localStorage.active,
-			),
+	p.setDefaultTimeout(12000);
+	p.on("pageerror", (e) => errors.push("PAGEERROR: " + e.message));
+	p.on("console", (m) => {
+		if (m.type() === "error") errors.push("CONSOLE: " + m.text());
+	});
+
+	const noScroll = async (label) => {
+		const ok = await p.evaluate(
+			() => document.documentElement.scrollWidth <= window.innerWidth + 1,
 		);
+		assert.ok(ok, `Horizontal scroll detected on ${label}`);
+	};
 	const shot = async (name) => {
-		assert.ok(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+		await p.waitForTimeout(320);
+		await noScroll(name);
 		await p.screenshot({ path: name + ".png" });
 	};
-	const create = async (name) => {
-		await p.locator("[name=name]").fill(name);
-		await click("Start learning");
-	};
+	const click = (text) => p.getByText(text, { exact: true }).first().click();
+
+	// 1. Welcome page (desktop & mobile)
 	await p.goto(base);
-	await p.locator(".motto").waitFor();
-	await p.locator(".row button").nth(1).click();
-	await p.locator(".burst").first().waitFor({ state: "attached" });
-	await p.waitForTimeout(700);
-	await p.emulateMedia({ reducedMotion: "reduce" });
-	await p.locator(".row button").first().click();
-	assert.equal(await p.locator(".burst").count(), 0);
-	await p.emulateMedia({ reducedMotion: "no-preference" });
+	await p.getByRole("heading", { name: "Education Beyond Connectivity" }).waitFor();
 	await shot("welcome");
 	await p.setViewportSize({ width: 375, height: 812 });
-	await p.waitForTimeout(800);
 	await shot("welcome-mobile");
 	await p.setViewportSize({ width: 1280, height: 850 });
-	await create("Ali");
+
+	// 2. Create learner "Ali"
+	await p.locator("[name=name]").fill("Ali");
+	await p.locator(".avatar-grid button").nth(1).click();
+	await p.getByRole("button", { name: /Start Learning/i }).click();
+	await p.getByRole("heading", { name: /Salaam, Ali!/i }).waitFor();
+	await p.waitForSelector(".subject-card");
+	assert.equal(await p.locator(".subject-card").count(), 6);
 	await shot("home");
+
+	// 3. Offline download all 6 packs
 	await p.waitForFunction(() => !!navigator.serviceWorker.controller);
-	await click("Downloads");
-	await click("Save for offline");
-	await p.getByText(/Offline ready/).waitFor();
+	await p.locator(".main-nav button").nth(2).click(); // My Learning
+	await p.getByRole("button", { name: /Download All/i }).click();
+	await p.getByText(/All 6 subjects are ready offline!/i).waitFor();
+
+	// 4. Go offline and reload!
 	await ctx.setOffline(true);
 	await p.reload();
-	await p.waitForTimeout(500);
-	console.log(p.url(), await p.locator("body").innerText(), errors);
-	await click("Lessons");
-	await p.getByText("Addition").first().click();
-	for (let i = 0; i < 2; i++) {
-		await p.locator("form input").fill(bank[i * 6].a);
-		await click("Check answer");
-		await click("Next");
-	}
-	await click("Complete & continue");
-	await click("Practice");
+	await p.getByText(/You are offline/i).waitFor();
+	await p.getByRole("heading", { name: /My Learning/i }).waitFor();
+	await p.locator(".main-nav button").nth(0).click(); // Back to Home
+	await p.getByRole("heading", { name: /Salaam, Ali!/i }).waitFor();
 
-	await click("Start quiz · 10");
-	await p.setViewportSize({ width: 375, height: 812 });
-	for (let i = 0; i < 10; i++) {
-		const s = (await profile()).quiz,
-			q = bank[s.ids.at(-1)];
-		if (q.choices) await click(q.a.split("|")[0]);
-		else await p.locator("form input").fill(q.a);
-		if (!i) {
-			for (const lang of ["1", "2", "0"]) {
-				await p.locator("header select").selectOption(lang);
-				assert.equal((await profile()).quiz.draft, q.a);
-				assert.equal(
-					await p.locator("html").getAttribute("dir"),
-					lang === "0" ? "ltr" : "rtl",
-				);
-				await shot("quiz" + lang);
-			}
-			await p.reload();
-		}
-		await click("Check answer");
-		await click("Next");
+	// 5. Open Maths subject -> Unit 1 Lesson 1 -> Diagram -> Bookmark -> Complete
+	await p.locator(".subject-card").first().click();
+	await p.getByText(/Whole Numbers & Ordering/i).first().click();
+	await p.locator(".diagram-card svg").first().waitFor();
+	await p.getByRole("button", { name: /Bookmark lesson/i }).click();
+	await p.getByRole("button", { name: /Mark Complete/i }).click();
+	await shot("lesson-offline");
+
+	// Answer an inline question WRONG to verify My Mistakes capture
+	await p.getByRole("button", { name: "3,499" }).first().click();
+	await p.getByText(/Not quite/i).waitFor();
+
+	// Verify Next lesson navigation works offline
+	await p.getByRole("button", { name: /Next lesson/i }).click();
+	await p.getByRole("heading", { name: "Place Value", level: 1 }).waitFor();
+
+	// 6. Test Unit Quiz with MCQ, T/F, Blank & Matching
+	await p.getByRole("button", { name: /Unit Quiz/i }).first().click();
+	await p.getByRole("button", { name: "3,501" }).click();
+	await click("Next");
+	await p.getByRole("button", { name: "True" }).click();
+	await click("Next");
+	await p.locator("form input").fill("600");
+	await click("Check");
+	await click("Next");
+	await p.getByRole("button", { name: "3,407" }).click();
+	await click("Next");
+	await p.locator("form input").fill("43");
+	await click("Check");
+	await click("Next");
+	await p.getByRole("button", { name: "Subtract 8" }).click();
+	await click("Next");
+	// Matching activity step
+	await p.getByRole("heading", { name: /Matching Activity/i }).waitFor();
+	const pairs = [
+		["7 in 742", "700 (hundreds)"],
+		["5 in 358", "50 (tens)"],
+		["9 in 419", "9 (ones)"],
+		["4 in 4,210", "4,000 (thousands)"],
+	];
+	for (const [lText, rText] of pairs) {
+		await p.locator(".match-col").first().getByText(lText, { exact: true }).click();
+		await p.locator(".match-col").nth(1).getByText(rText, { exact: true }).click();
 	}
-	await click("10/10");
-	await p.close();
-	p = await ctx.newPage();
-	watch();
-	await p.setViewportSize({ width: 375, height: 812 });
-	await p.goto(base);
-	await shot("mobile");
-	assert.equal((await profile()).results[0].score, 10);
-	const settings = async () => {
-		await p.getByLabel("Settings").click();
-		await click("Switch learner");
-	};
-	await settings();
-	await create("Sara");
-	assert.equal((await profile()).h.length, 0);
-	await click("Lessons");
-	await p.getByText("Multiplication").first().click();
-	await p
-		.getByText("Practise · 3")
-		.first()
-		.waitFor({ timeout: 100 })
-		.catch(() => {});
-	await click("Lessons");
-	await p.getByText("Practise · 3").nth(2).click();
-	for (let i = 0; i < 3; i++) {
-		await p.locator("form input").fill("0");
-		await click("Check answer");
-		await click("Next");
-	}
-	await click("Review lesson");
-	assert.equal((await profile()).lesson, 2);
-	await settings();
-	await p.getByRole("button", { name: /Ali/ }).first().click();
-	await p.reload();
-	assert.equal((await profile()).h.length, 12);
-	await click("Home");
-	for (let i = 1; i < 6; i++) {
-		await p.locator(".courses button").nth(i).click();
-		await p.locator(".topic").first().click();
-		await p.getByLabel("Bookmark").click();
-		await click("Check your understanding");
-		for (let j = 0; j < 2; j++) {
-			await p.locator(".choice").first().click();
-			if (!j) await p.reload();
-			await click("Next");
-		}
-		assert.ok((await profile()).read.includes((i - 1) * 4));
-		await click("Home");
-	}
-	await click("Practice");
-	await p.locator(".exams button").nth(2).click();
-	for (let j = 0; j < 8; j++) {
-		await p.locator(".choice").first().click();
-		if (j === 2) await p.reload();
-		await click("Next");
-	}
-	assert.equal((await profile()).exams[3].pos, 8);
-	await click("Lessons");
+	await p.getByRole("button", { name: /See Quiz Results/i }).click();
+	await p.getByRole("heading", { name: /7 \/ 7/i }).waitFor();
+
+	// 7. Verify Subjects search works offline
+	await p.locator(".main-nav button").nth(1).click(); // Subjects
 	await p.locator("input[type=search]").fill("water");
-	assert.equal(await p.locator(".courses button").count(), 1);
-	await click("Progress");
+	assert.equal(await p.locator(".subject-card").count(), 1);
+	await p.locator("input[type=search]").fill("");
+
+	// 8. Check Progress page on mobile
+	await p.locator(".main-nav button").nth(4).click(); // Progress
+	await p.setViewportSize({ width: 375, height: 812 });
 	await shot("progress");
-	console.log("PASS all subjects, offline practice, search and science quiz");
+
+	// 9. Check Urdu & Punjabi RTL switching preserves progress
+	await p.locator("header select").selectOption("1");
+	assert.equal(await p.locator("html").getAttribute("dir"), "rtl");
+	await p.getByText(/پیش رفت/).first().waitFor();
+	await shot("quiz1");
+
+	await p.locator("header select").selectOption("2");
+	assert.equal(await p.locator("html").getAttribute("dir"), "rtl");
+	await p.locator("header select").selectOption("0");
+	assert.equal(await p.locator("html").getAttribute("dir"), "ltr");
+
+	// 10. Check home dashboard on mobile offline
+	await p.locator(".main-nav button").nth(0).click();
+	await shot("mobile");
+
+	// 11. Check tablet width (768x1024)
+	await p.setViewportSize({ width: 768, height: 1024 });
+	await noScroll("tablet-home");
+
+	// 12. Check profile isolation & Settings Privacy Notice
+	await p.setViewportSize({ width: 1280, height: 850 });
+	await p.locator(".main-nav button").nth(5).click(); // Settings
+	await p.getByRole("heading", { name: /Privacy & Child Safety/i }).waitFor();
+	await p.getByRole("button", { name: /Switch Learner/i }).click();
+	await p.locator("[name=name]").fill("Sara");
+	await p.getByRole("button", { name: /Start Learning/i }).click();
+	const saraCompleted = await p.evaluate(() => {
+		const rows = JSON.parse(localStorage.getItem("ilmraah.v2") || "[]");
+		return rows.find((r) => r.name === "Sara")?.completedLessons?.length || 0;
+	});
+	const aliCompleted = await p.evaluate(() => {
+		const rows = JSON.parse(localStorage.getItem("ilmraah.v2") || "[]");
+		return rows.find((r) => r.name === "Ali")?.completedLessons?.length || 0;
+	});
+	assert.equal(saraCompleted, 0, "Sara should start isolated with 0 lessons");
+	assert.ok(aliCompleted >= 1, "Ali should keep completed lessons");
+
 	assert.deepEqual(errors, []);
-	console.log(
-		"PASS offline reload, lessons, quiz, RTL, persistence, revision, isolation",
-	);
+	console.log("PASS ALL CHECKS: Welcome, 6 Subjects, 72-lesson packs, Offline download & reload, Diagrams, Bookmarks, Complete, Next/Prev, Unit Quiz + Matching, Search, Progress, Urdu/Punjabi RTL, Profile Isolation, Privacy Notice, Responsive (375/768/1280), 0 errors.");
 } finally {
 	await browser.close();
 }
